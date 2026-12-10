@@ -57,7 +57,11 @@ func (s *Server) withCORS(next http.Handler) http.Handler {
 func (s *Server) withMaxBody(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Body != nil {
-			r.Body = http.MaxBytesReader(w, r.Body, maxRequestBytes)
+			limit := int64(maxRequestBytes)
+			if strings.HasPrefix(r.URL.Path, "/api/media/upload") {
+				limit = maxMediaUploadBytes
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}
 		next.ServeHTTP(w, r)
 	})

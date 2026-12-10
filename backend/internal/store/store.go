@@ -266,16 +266,51 @@ func (s *Store) AuthSecret() string {
 	return s.authSecret
 }
 
-// RegisterUser creates a new user + active bearer session.
+// RegisterUser creates a new user + active bearer session, or adds a second role
+// (recruiter/candidate) to an existing account when the matching password is provided.
 func (s *Store) RegisterUser(name, email, password, role, company string) (string, models.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	cleanEmail := strings.ToLower(strings.TrimSpace(email))
-	for _, u := range s.users {
-		if strings.EqualFold(u.Email, cleanEmail) {
+	var existing *models.StoredUser
+	for i := range s.users {
+		if strings.EqualFold(s.users[i].Email, cleanEmail) {
+			existing = &s.users[i]
+			break
+		}
+	}
+
+	now := time.Now().UTC()
+	if existing != nil {
+		if strings.EqualFold(existing.AuthProvider, "google") {
+			return "", models.User{}, ErrOAuthAccountGoogle
+		}
+		if strings.EqualFold(existing.AuthProvider, "github") {
+			return "", models.User{}, ErrOAuthAccountGitHub
+		}
+		if existing.HasRole(role) {
 			return "", models.User{}, ErrEmailExists
 		}
+		if !auth.VerifyPassword(password, existing.PasswordHash) {
+			return "", models.User{}, ErrEmailExists
+		}
+		existing.EnsureRole(role)
+		existing.Role = role
+		if strings.TrimSpace(name) != "" && existing.Name == "" {
+			existing.Name = strings.TrimSpace(name)
+		}
+		if role == "recruiter" && strings.TrimSpace(company) != "" {
+			existing.Company = strings.TrimSpace(company)
+		}
+		token, err := s.createSessionLocked(*existing, now)
+		if err != nil {
+			return "", models.User{}, err
+		}
+		if err := s.persistLocked(); err != nil {
+			return "", models.User{}, err
+		}
+		return token, existing.ToPublic(), nil
 	}
 
 	hash, err := auth.HashPassword(password)
@@ -283,12 +318,12 @@ func (s *Store) RegisterUser(name, email, password, role, company string) (strin
 		return "", models.User{}, err
 	}
 
-	now := time.Now().UTC()
 	stored := models.StoredUser{
 		ID:           auth.GenerateRandomID("usr"),
 		Name:         strings.TrimSpace(name),
 		Email:        cleanEmail,
 		Role:         role,
+		Roles:        []string{role},
 		Company:      strings.TrimSpace(company),
 		PasswordHash: hash,
 		CreatedAt:    now.Format(time.RFC3339),
@@ -307,6 +342,11 @@ func (s *Store) RegisterUser(name, email, password, role, company string) (strin
 
 // LoginUser authenticates credentials and issues a new revocable bearer token.
 func (s *Store) LoginUser(email, password string) (string, models.User, error) {
+	return s.LoginUserForRole(email, password, "")
+}
+
+// LoginUserForRole authenticates credentials for an optional requested workspace role ("recruiter" or "candidate").
+func (s *Store) LoginUserForRole(email, password, requestedRole string) (string, models.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -329,6 +369,15 @@ func (s *Store) LoginUser(email, password string) (string, models.User, error) {
 	}
 	if !auth.VerifyPassword(password, found.PasswordHash) {
 		return "", models.User{}, ErrBadCredentials
+	}
+
+	reqRole := strings.ToLower(strings.TrimSpace(requestedRole))
+	if reqRole == "recruiter" || reqRole == "candidate" {
+		found.EnsureRole(reqRole)
+		found.Role = reqRole
+		if reqRole == "recruiter" && found.Company == "" {
+			found.Company = "Define.ai Talent"
+		}
 	}
 
 	now := time.Now().UTC()
@@ -452,6 +501,7 @@ func (s *Store) UpsertOAuthUserWithProvider(name, email, role, provider string) 
 			Name:         cleanName,
 			Email:        cleanEmail,
 			Role:         role,
+			Roles:        []string{role},
 			Company:      company,
 			AuthProvider: cleanProvider,
 			PasswordHash: hash,
@@ -464,6 +514,7 @@ func (s *Store) UpsertOAuthUserWithProvider(name, email, role, provider string) 
 			found.Name = cleanName
 		}
 		found.AuthProvider = cleanProvider
+		found.EnsureRole(role)
 		found.Role = role
 		if role == "recruiter" && found.Company == "" {
 			found.Company = "Define.ai Talent"
@@ -509,7 +560,11 @@ func (s *Store) ValidateSession(claims auth.TokenClaims) (models.User, bool) {
 	}
 	for _, u := range s.users {
 		if u.ID == claims.UserID {
-			return u.ToPublic(), true
+			pub := u.ToPublic()
+			if sess.Role == "recruiter" || sess.Role == "candidate" {
+				pub.Role = sess.Role
+			}
+			return pub, true
 		}
 	}
 	return models.User{}, false
@@ -1103,4 +1158,29 @@ func (s *Store) SaveContactMessage(name, email, message string) (models.ContactM
 		return models.ContactMessage{}, err
 	}
 	return msg, nil
+}
+
+// UpdateCompanyProfile saves onboarding details for a recruiter/company account.
+func (s *Store) UpdateCompanyProfile(userID string, profile models.CompanyProfile) (models.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for i := range s.users {
+		if s.users[i].ID == userID {
+			if s.users[i].Role != "recruiter" {
+				return models.User{}, errors.New("only company accounts can update company profile")
+			}
+			if strings.TrimSpace(profile.CompletedAt) == "" {
+				profile.CompletedAt = time.Now().UTC().Format(time.RFC3339)
+			}
+			s.users[i].Company = strings.TrimSpace(profile.CompanyName)
+			profileCopy := profile
+			s.users[i].CompanyProfile = &profileCopy
+			if err := s.persistLocked(); err != nil {
+				return models.User{}, err
+			}
+			return s.users[i].ToPublic(), nil
+		}
+	}
+	return models.User{}, ErrNotFound
 }

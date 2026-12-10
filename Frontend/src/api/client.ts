@@ -107,6 +107,7 @@ export async function registerUser(payload: {
 export async function loginUser(payload: {
   email: string;
   password: string;
+  role?: UserRole;
 }): Promise<AuthResponse> {
   return requestJSON('/api/auth/login', {
     method: 'POST',
@@ -160,6 +161,17 @@ export async function logoutUser(token: string): Promise<{ ok: boolean }> {
   return requestJSON('/api/auth/logout', {
     method: 'POST',
     token,
+  });
+}
+
+export async function updateCompanyProfile(
+  token: string,
+  payload: import('../types/domain').CompanyProfile
+): Promise<{ user: AuthUser }> {
+  return requestJSON('/api/auth/company-profile', {
+    method: 'PUT',
+    token,
+    body: JSON.stringify(payload),
   });
 }
 

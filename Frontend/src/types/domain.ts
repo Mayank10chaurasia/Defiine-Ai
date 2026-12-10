@@ -136,12 +136,34 @@ export interface PlatformState {
 
 export type UserRole = 'candidate' | 'recruiter';
 
+export interface CompanyProfile {
+  companyName: string;
+  companySize: string;
+  hasGst: boolean;
+  gstNumber?: string;
+  companyEmail: string;
+  contactNumber: string;
+  addressLine1: string;
+  addressLine2?: string;
+  address?: string;
+  country: string;
+  officialWebsite: string;
+  companyLogo: string;
+  industryType: string;
+  foundedYear: string;
+  linkedinProfile: string;
+  companyDescription: string;
+  completedAt?: string;
+}
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
+  roles?: UserRole[];
   company?: string;
+  companyProfile?: CompanyProfile;
   createdAt: string;
 }
 

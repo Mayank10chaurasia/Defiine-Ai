@@ -102,40 +102,106 @@ type RequisitionSummary struct {
 	AvgScore         int    `json:"avgScore"`
 }
 
+// CompanyProfile stores onboarding details for a registered company/recruiter account.
+type CompanyProfile struct {
+	CompanyName        string `json:"companyName"`
+	CompanySize        string `json:"companySize"`
+	HasGST             bool   `json:"hasGst"`
+	GSTNumber          string `json:"gstNumber,omitempty"`
+	CompanyEmail       string `json:"companyEmail"`
+	ContactNumber      string `json:"contactNumber"`
+	AddressLine1       string `json:"addressLine1"`
+	AddressLine2       string `json:"addressLine2,omitempty"`
+	Address            string `json:"address,omitempty"`
+	Country            string `json:"country"`
+	OfficialWebsite    string `json:"officialWebsite"`
+	CompanyLogo        string `json:"companyLogo"`
+	IndustryType       string `json:"industryType"`
+	FoundedYear        string `json:"foundedYear"`
+	LinkedInProfile    string `json:"linkedinProfile"`
+	CompanyDescription string `json:"companyDescription"`
+	CompletedAt        string `json:"completedAt"`
+}
+
 // User represents an authenticated Define.ai account (candidate or recruiter).
 type User struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	Email        string `json:"email"`
-	Role         string `json:"role"`
-	Company      string `json:"company,omitempty"`
-	AuthProvider string `json:"authProvider,omitempty"`
-	PasswordHash string `json:"-"`
-	CreatedAt    string `json:"createdAt"`
+	ID             string          `json:"id"`
+	Name           string          `json:"name"`
+	Email          string          `json:"email"`
+	Role           string          `json:"role"`
+	Roles          []string        `json:"roles,omitempty"`
+	Company        string          `json:"company,omitempty"`
+	CompanyProfile *CompanyProfile `json:"companyProfile,omitempty"`
+	AuthProvider   string          `json:"authProvider,omitempty"`
+	PasswordHash   string          `json:"-"`
+	CreatedAt      string          `json:"createdAt"`
 }
 
 // StoredUser wraps User with passwordHash persisted only in store.json (never API JSON).
 type StoredUser struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	Email        string `json:"email"`
-	Role         string `json:"role"`
-	Company      string `json:"company,omitempty"`
-	AuthProvider string `json:"authProvider,omitempty"`
-	PasswordHash string `json:"passwordHash"`
-	CreatedAt    string `json:"createdAt"`
+	ID             string          `json:"id"`
+	Name           string          `json:"name"`
+	Email          string          `json:"email"`
+	Role           string          `json:"role"`
+	Roles          []string        `json:"roles,omitempty"`
+	Company        string          `json:"company,omitempty"`
+	CompanyProfile *CompanyProfile `json:"companyProfile,omitempty"`
+	AuthProvider   string          `json:"authProvider,omitempty"`
+	PasswordHash   string          `json:"passwordHash"`
+	CreatedAt      string          `json:"createdAt"`
+}
+
+// HasRole reports whether the user account is enabled for the given role.
+func (u StoredUser) HasRole(role string) bool {
+	if u.Role == role {
+		return true
+	}
+	for _, r := range u.Roles {
+		if r == role {
+			return true
+		}
+	}
+	return false
+}
+
+// EnsureRole adds role to u.Roles if not already present.
+func (u *StoredUser) EnsureRole(role string) {
+	if role != "recruiter" && role != "candidate" {
+		return
+	}
+	if u.Role != "" && !u.hasExplicitRole(u.Role) {
+		u.Roles = append(u.Roles, u.Role)
+	}
+	if !u.hasExplicitRole(role) {
+		u.Roles = append(u.Roles, role)
+	}
+}
+
+func (u StoredUser) hasExplicitRole(role string) bool {
+	for _, r := range u.Roles {
+		if r == role {
+			return true
+		}
+	}
+	return false
 }
 
 // ToPublic converts a StoredUser to a safe API User struct without PasswordHash.
 func (u StoredUser) ToPublic() User {
+	roles := append([]string(nil), u.Roles...)
+	if len(roles) == 0 && u.Role != "" {
+		roles = []string{u.Role}
+	}
 	return User{
-		ID:           u.ID,
-		Name:         u.Name,
-		Email:        u.Email,
-		Role:         u.Role,
-		Company:      u.Company,
-		AuthProvider: u.AuthProvider,
-		CreatedAt:    u.CreatedAt,
+		ID:             u.ID,
+		Name:           u.Name,
+		Email:          u.Email,
+		Role:           u.Role,
+		Roles:          roles,
+		Company:        u.Company,
+		CompanyProfile: u.CompanyProfile,
+		AuthProvider:   u.AuthProvider,
+		CreatedAt:      u.CreatedAt,
 	}
 }
 

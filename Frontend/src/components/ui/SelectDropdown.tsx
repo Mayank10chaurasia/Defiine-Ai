@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
 export interface SelectOption {
   value: string;
   label: string;
   displayLabel?: string;
+  icon?: React.ReactNode;
 }
 
 interface SelectDropdownProps {
@@ -16,6 +17,7 @@ interface SelectDropdownProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   openUpward?: boolean;
+  triggerClassName?: string;
 }
 
 export function SelectDropdown({
@@ -27,6 +29,7 @@ export function SelectDropdown({
   searchable = false,
   searchPlaceholder = 'Search…',
   openUpward = false,
+  triggerClassName,
 }: SelectDropdownProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -83,16 +86,22 @@ export function SelectDropdown({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e2dbe4] bg-white px-3.5 py-2 text-sm transition-colors hover:border-[#bb8dc1] focus:border-[#c81e1e] focus:outline-none cursor-pointer"
+        className={
+          triggerClassName ??
+          'flex w-full items-center justify-between gap-2 rounded-lg border border-[#e2dbe4] bg-white px-3.5 py-2 text-sm transition-colors hover:border-[#bb8dc1] focus:border-[#c81e1e] focus:outline-none cursor-pointer'
+        }
       >
         <span
-          className={`truncate ${
+          className={`flex items-center gap-2 truncate ${
             selectedOption ? 'text-[#1b141c]' : 'text-[#68586a]/65'
           }`}
         >
-          {selectedOption
-            ? selectedOption.displayLabel ?? selectedOption.label
-            : placeholder}
+          {selectedOption?.icon}
+          <span className="truncate">
+            {selectedOption
+              ? selectedOption.displayLabel ?? selectedOption.label
+              : placeholder}
+          </span>
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-[#68586a] transition-transform duration-150 ${
@@ -150,7 +159,10 @@ export function SelectDropdown({
                         : 'font-medium text-[#1b141c] hover:bg-[#f7f3f7]'
                     }`}
                   >
-                    <span className="truncate">{opt.label}</span>
+                    <span className="flex items-center gap-2 truncate">
+                      {opt.icon}
+                      <span className="truncate">{opt.label}</span>
+                    </span>
                     {isSelected && (
                       <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}

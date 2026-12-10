@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, LogOut, Menu, Sparkles, UserCheck, X } from 'lucide-react';
+import { ArrowRight, Menu, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { DefineLogo, GradientButton } from './BrandPrimitives';
 
@@ -20,7 +20,7 @@ const NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -116,35 +116,12 @@ export function Navbar() {
           {/* Desktop Auth Actions */}
           <div className="hidden md:flex items-center gap-2">
             {isAuthenticated && user ? (
-              <>
-                <Link
-                  to={workspaceRoute}
-                  className="rounded-full bg-[#ece5eb] border border-[#bb8dc1]/40 px-3.5 py-1.5 text-xs font-semibold text-[#1b141c] hover:bg-[#f7f3f7] transition-colors whitespace-nowrap"
-                >
-                  Dashboard
-                </Link>
-                <button
-                  type="button"
-                  data-testid="auth-user-badge"
-                  onClick={() => navigate(workspaceRoute)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-3 py-1.5 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <UserCheck className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
-                  <span>{user.name.split(' ')[0]}</span>
-                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#4c3f4e] border border-[#bb8dc1]/30">
-                    {user.role}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void logout()}
-                  aria-label="Log out"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#4c3f4e] hover:bg-[#f7f3f7] hover:text-[#1b141c] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  Logout
-                </button>
-              </>
+              <Link
+                to={workspaceRoute}
+                className="rounded-full bg-[#ece5eb] border border-[#bb8dc1]/40 px-3.5 py-1.5 text-xs font-semibold text-[#1b141c] hover:bg-[#f7f3f7] transition-colors whitespace-nowrap"
+              >
+                Dashboard
+              </Link>
             ) : (
               <>
                 <button
@@ -231,39 +208,15 @@ export function Navbar() {
 
             <div className="mt-5 pt-4 border-t border-[#ece5eb] flex flex-col gap-3">
               {isAuthenticated && user ? (
-                <>
-                  <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#1b141c]">{user.name}</span>
-                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#4c3f4e] border border-[#bb8dc1]/30">
-                        {user.role}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-[#4c3f4e]">{user.email}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <GradientButton
-                      size="md"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        navigate(workspaceRoute);
-                      }}
-                    >
-                      {workspaceLabel}
-                    </GradientButton>
-                    <GradientButton
-                      variant="secondary"
-                      size="md"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        void logout();
-                      }}
-                    >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
-                      Logout
-                    </GradientButton>
-                  </div>
-                </>
+                <GradientButton
+                  size="md"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    navigate(workspaceRoute);
+                  }}
+                >
+                  {workspaceLabel}
+                </GradientButton>
               ) : (
                 <>
                   <div className="flex items-center gap-2 text-xs text-[#68586a]">

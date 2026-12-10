@@ -45,6 +45,17 @@ func main() {
 
 	googleOAuth := httpapi.LoadGoogleOAuthConfig()
 	githubOAuth := httpapi.LoadGitHubOAuthConfig()
+	s3Cfg := store.LoadS3Config()
+	var s3Backend *store.S3Backend
+	if s3Cfg.Enabled() {
+		s3Ctx, s3Cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer s3Cancel()
+		var s3Err error
+		s3Backend, s3Err = store.NewS3Backend(s3Ctx, s3Cfg)
+		if s3Err != nil {
+			log.Fatalf("failed to initialize S3 (%s): %v", s3Cfg.Bucket, s3Err)
+		}
+	}
 
 	srv := httpapi.NewServer(st, httpapi.Config{
 		StrictAuth:       strictAuth,
@@ -52,6 +63,7 @@ func main() {
 		GoogleOAuth:      googleOAuth,
 		GitHubOAuth:      githubOAuth,
 		OAuthStateSecret: authSecret,
+		S3:               s3Backend,
 	})
 
 	httpServer := &http.Server{
@@ -64,7 +76,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("Define.ai Go backend listening on http://%s (dataFile=%s, dynamoDB=%v, table=%s, strictAuth=%v, googleOAuth=%v, githubOAuth=%v)", addr, dataFile, st.DynamoEnabled(), dynamoCfg.TableName, strictAuth, googleOAuth.Enabled(), githubOAuth.Enabled())
+		log.Printf("Define.ai Go backend listening on http://%s (dataFile=%s, dynamoDB=%v, table=%s, s3=%v, bucket=%s, strictAuth=%v, googleOAuth=%v, githubOAuth=%v)", addr, dataFile, st.DynamoEnabled(), dynamoCfg.TableName, s3Backend != nil, s3Backend.Bucket(), strictAuth, googleOAuth.Enabled(), githubOAuth.Enabled())
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server error: %v", err)
 		}

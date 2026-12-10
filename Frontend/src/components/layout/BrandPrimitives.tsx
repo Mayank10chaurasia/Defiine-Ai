@@ -2,6 +2,7 @@ import React from 'react';
 import aiInterviewerOrbImg from '../../assets/ai-interviewer-orb.png';
 import candidateVoiceStudioImg from '../../assets/candidate-voice-studio.png';
 import companyHrBannerImg from '../../assets/company-hr-banner.png';
+import companyOnboardingBannerImg from '../../assets/company-onboarding-banner.jpg';
 import heroInterviewStageImg from '../../assets/hero-interview-stage.png';
 import hiringWorkspaceNetworkImg from '../../assets/hiring-workspace-network.png';
 import recruiterInsightsVisualImg from '../../assets/recruiter-insights-visual.png';
@@ -12,6 +13,7 @@ export {
   aiInterviewerOrbImg,
   candidateVoiceStudioImg,
   companyHrBannerImg,
+  companyOnboardingBannerImg,
   heroInterviewStageImg,
   hiringWorkspaceNetworkImg,
   recruiterInsightsVisualImg,
@@ -23,6 +25,7 @@ export const BRAND_ASSETS = {
   aiInterviewerOrb: aiInterviewerOrbImg,
   candidateVoiceStudio: candidateVoiceStudioImg,
   companyHrBanner: companyHrBannerImg,
+  companyOnboardingBanner: companyOnboardingBannerImg,
   recruiterInsightsVisual: recruiterInsightsVisualImg,
   resumeIntelligence: resumeIntelligenceImg,
   hiringWorkspaceNetwork: hiringWorkspaceNetworkImg,

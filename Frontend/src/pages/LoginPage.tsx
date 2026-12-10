@@ -52,7 +52,7 @@ export function LoginPage() {
 
     setSubmitting(true);
     try {
-      const signedInUser = await login(trimmedEmail, password);
+      const signedInUser = await login(trimmedEmail, password, role);
       navigate(signedInUser.role === 'recruiter' ? '/company' : '/candidate');
     } catch (err) {
       if (err instanceof ApiError) {

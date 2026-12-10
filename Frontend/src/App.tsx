@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, Compass, MessageCircle, RotateCcw } from 'lucide-react';
 import { Footer } from './components/layout/Footer';
@@ -18,6 +18,19 @@ import { InterviewRoomPage } from './pages/InterviewRoomPage';
 import { LoginPage } from './pages/LoginPage';
 import { MarketingPage } from './pages/MarketingPage';
 import { SignupPage } from './pages/SignupPage';
+import { CompanyOnboardingPage } from './pages/CompanyOnboardingPage';
+import { useAuth } from './context/AuthContext';
+
+function CompanyDashboardGuard({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated, isAuthLoading } = useAuth();
+  if (isAuthLoading) {
+    return null;
+  }
+  if (isAuthenticated && user?.role === 'recruiter' && !user.companyProfile?.completedAt) {
+    return <Navigate to="/company/onboarding" replace />;
+  }
+  return <>{children}</>;
+}
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -243,10 +256,20 @@ export default function App() {
             }
           />
           <Route
+            path="/company/onboarding"
+            element={
+              <RouteTransition>
+                <CompanyOnboardingPage />
+              </RouteTransition>
+            }
+          />
+          <Route
             path="/company"
             element={
               <RouteTransition>
-                <CompanyDashboardPage />
+                <CompanyDashboardGuard>
+                  <CompanyDashboardPage />
+                </CompanyDashboardGuard>
               </RouteTransition>
             }
           />
