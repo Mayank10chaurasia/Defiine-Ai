@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+data/output/*.json
+.pytest_cache/
+
+data/output/
+ATS/output/
+tmp/

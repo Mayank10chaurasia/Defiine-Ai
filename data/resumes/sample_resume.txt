@@ -1,0 +1,30 @@
+AARAV SHARMA
+Senior Machine Learning Engineer
+Email: aarav.sharma@example.com | Phone: +1-555-234-5678 | Location: Bengaluru, India
+LinkedIn: https://linkedin.com/in/aaravsharma | GitHub: https://github.com/aaravsharma
+
+SUMMARY
+Machine Learning Engineer with 5.5 years of experience building production LLM pipelines, RAG systems, and scalable microservices on AWS.
+
+SKILLS
+Python 3, PyTorch, LangChain, FastAPI, PostgreSQL, AWS DynamoDB, Docker, k8s, ReactJS, NLP
+
+WORK EXPERIENCE
+Senior ML Engineer | NovaTech AI | Bengaluru, India | March 2022 - Present
+- Architected a multi-agent document extraction pipeline processing 50,000+ PDFs/day using PyMuPDF and NVIDIA NIM.
+- Reduced inference latency by 38% using FastAPI async workers and Redis caching.
+- Tech: Python, PyTorch, FastAPI, DynamoDB, Docker, Kubernetes
+
+ML Engineer | DataPulse Labs | Hyderabad, India | Jun 2019 - Feb 2022
+- Built named entity recognition and resume parsing models with Hugging Face Transformers.
+- Deployed ETL pipelines on AWS ECS and PostgreSQL.
+- Tech: Python, TensorFlow, PostgreSQL, AWS
+
+EDUCATION
+B.Tech in Computer Science | Indian Institute of Technology (IIT) Madras | 2015 - 2019 | GPA: 8.9
+
+CERTIFICATIONS
+AWS Certified Machine Learning - Specialty | Amazon Web Services | Jan 2023
+
+LANGUAGES
+English (Fluent), Hindi (Native)

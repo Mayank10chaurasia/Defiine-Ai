@@ -1,0 +1,28 @@
+Senior AI / ML Engineer
+Company: QuantumScale Systems
+Location: Bengaluru, India (Hybrid)
+Employment Type: Full-time
+Experience Level: Senior (4 - 7 years)
+Posted Date: December 1, 2026
+Recruiter: Priya Nair (priya.nair@quantumscale.io)
+Apply: https://careers.quantumscale.io/jobs/senior-ai-ml-engineer
+
+About the Role:
+We are looking for a Senior AI / ML Engineer to design, fine-tune, and deploy large language model (LLM) and document understanding pipelines at scale.
+
+Responsibilities:
+- Design and maintain production RAG and structured document extraction services.
+- Build high-throughput REST APIs using FastAPI and Python.
+- Collaborate with data engineering to store and query extracted records in AWS DynamoDB and PostgreSQL.
+- Optimize GPU inference and containerize workloads with Docker and Kubernetes.
+
+Requirements:
+- Bachelor's or Master's degree in Computer Science or related field.
+- 4+ years of hands-on experience in Machine Learning and NLP.
+- Required Skills: Python, PyTorch, Large Language Models, FastAPI, AWS, DynamoDB, Docker.
+- Preferred Skills: Kubernetes, LangChain, PostgreSQL, Terraform.
+
+Compensation & Benefits:
+- Salary: $130,000 - $165,000 per year (Annual)
+- Equity offered: Yes (RSUs)
+- Benefits: Health insurance, Flexible remote/hybrid schedule, Learning budget
