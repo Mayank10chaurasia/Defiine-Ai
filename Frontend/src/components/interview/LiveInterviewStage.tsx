@@ -1,3 +1,4 @@
+import { editorialAssets } from '../../assets/editorialAssets';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Clock,
@@ -24,7 +25,6 @@ import { speakText, stopAllSpeech, type SpeakHandle } from '../../utils/tts';
 import {
   GradientButton,
   WaveformVisualizer,
-  aiInterviewerOrbImg,
 } from '../layout/BrandPrimitives';
 import { CandidateTtsComposer } from './CandidateTtsComposer';
 import { LiveTranscriptPanel } from './LiveTranscriptPanel';
@@ -415,11 +415,11 @@ export function LiveInterviewStage({
         {/* Precision Telemetry Strip */}
         <div className="studio-hud px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#1b141c] border border-white/20 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.14em] text-white">
-              <span className="h-2 w-2 rounded-full bg-[#f03737] animate-pulse" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#281a1c] border border-white/20 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.14em] text-white">
+              <span className="h-2 w-2 rounded-full bg-[#ca4148] animate-pulse" aria-hidden="true" />
               LIVE
             </span>
-            <span className="font-mono text-[11px] font-medium tracking-wide text-[#ece5eb] tabular-nums">
+            <span className="font-mono text-[11px] font-medium tracking-wide text-[#eee5e2] tabular-nums">
               Question {questionIndex + 1} of {totalQuestions}
               {activeFollowUp ? ' · Adaptive Follow-Up' : ''}
             </span>
@@ -433,11 +433,11 @@ export function LiveInterviewStage({
               title="Toggle fast TTS preview speed"
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                 fastPreview
-                  ? 'border-[#eb7b5c] bg-[#eb7b5c]/25 text-white'
-                  : 'border-white/20 bg-white/10 text-[#ece5eb] hover:bg-white/15'
+                  ? 'border-[#d1876d] bg-[#d1876d]/25 text-white'
+                  : 'border-white/20 bg-white/10 text-[#eee5e2] hover:bg-white/15'
               }`}
             >
-              <Zap className="h-3.5 w-3.5 text-[#eb7b5c]" aria-hidden="true" />
+              <Zap className="h-3.5 w-3.5 text-[#d1876d]" aria-hidden="true" />
               {fastPreview ? 'Fast Preview On' : 'Normal TTS'}
             </button>
 
@@ -447,13 +447,13 @@ export function LiveInterviewStage({
               aria-live="off"
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-bold tabular-nums ${
                 isOvertime
-                  ? 'border-[#f03737] bg-[#c81e1e]/25 text-white'
+                  ? 'border-[#ca4148] bg-[#aa2630]/25 text-white'
                   : isAiSpeaking
-                    ? 'border-[#bb8dc1]/60 bg-white/10 text-[#ece5eb]'
+                    ? 'border-[#c5a09b]/60 bg-white/10 text-[#eee5e2]'
                     : 'border-white/25 bg-white/10 text-white'
               }`}
             >
-              <Clock className="h-3.5 w-3.5 text-[#eb7b5c]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-[#d1876d]" aria-hidden="true" />
               {isOvertime ? (
                 <span>00:00 · Overtime</span>
               ) : (
@@ -470,14 +470,14 @@ export function LiveInterviewStage({
         <div className="p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold text-[#1b141c] tracking-[-0.02em]">
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#281a1c] tracking-[-0.02em]">
                 {template.roleTitle}
               </h1>
-              <p className="text-xs text-[#4c3f4e] mt-0.5">
+              <p className="text-xs text-[#514042] mt-0.5">
                 Candidate:{' '}
-                <span className="font-semibold text-[#1b141c]">{candidateName}</span>{' '}
+                <span className="font-semibold text-[#281a1c]">{candidateName}</span>{' '}
                 ·{' '}
-                <span className="font-mono text-[11px] text-[#68586a]">
+                <span className="font-mono text-[11px] text-[#705b5d]">
                   {voiceSettings.aiVoiceName}
                 </span>
               </p>
@@ -488,20 +488,20 @@ export function LiveInterviewStage({
               size="sm"
               onClick={handleEndEarly}
             >
-              <LogOut className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
               End Early
             </GradientButton>
           </div>
 
           {/* Progress Bar */}
           <div className="flex items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#ece5eb]">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eee5e2]">
               <div
                 className="h-full brand-ribbon transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <span className="font-mono text-[11px] font-semibold text-[#68586a] tabular-nums shrink-0">
+            <span className="font-mono text-[11px] font-semibold text-[#705b5d] tabular-nums shrink-0">
               {progressPct}%
             </span>
           </div>
@@ -518,37 +518,37 @@ export function LiveInterviewStage({
                 <div className="relative shrink-0 p-2.5">
                   <span
                     className={`pointer-events-none absolute inset-0 rounded-full border transition-colors ${
-                      isAiSpeaking ? 'border-[#eb7b5c]/65' : 'border-[#eb7b5c]/35'
+                      isAiSpeaking ? 'border-[#d1876d]/65' : 'border-[#d1876d]/35'
                     }`}
                     aria-hidden="true"
                   />
                   <span
                     className={`pointer-events-none absolute inset-1.5 rounded-full border transition-colors ${
-                      isAiSpeaking ? 'border-[#bb8dc1]/75' : 'border-[#bb8dc1]/35'
+                      isAiSpeaking ? 'border-[#c5a09b]/75' : 'border-[#c5a09b]/35'
                     }`}
                     aria-hidden="true"
                   />
                   {isAiSpeaking && (
                     <span
-                      className="absolute inset-0 rounded-full border-2 border-[#eb7b5c]/60 animate-pulse-ring"
+                      className="absolute inset-0 rounded-full border-2 border-[#d1876d]/60 animate-pulse-ring"
                       aria-hidden="true"
                     />
                   )}
                   <div
-                    className={`absolute inset-1 rounded-full bg-gradient-to-tr from-[#eb7b5c]/45 to-[#bb8dc1]/45 blur-md ${
+                    className={`absolute inset-1 rounded-full bg-gradient-to-tr from-[#d1876d]/45 to-[#c5a09b]/45 blur-md ${
                       isAiSpeaking ? 'animate-orb-breathe' : 'opacity-55'
                     }`}
                     aria-hidden="true"
                   />
                   <img
-                    src={aiInterviewerOrbImg}
-                    alt="Define.ai AI interviewer speaking orb"
-                    className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover border-2 border-white shadow-md"
+                    src={editorialAssets.liveVoicePortrait}
+                    alt="Illustrated voice assistant speaking"
+                    className="editorial-art editorial-avatar relative h-16 w-16 sm:h-20 sm:w-20 rounded-full border-2 border-white shadow-md"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-sm sm:text-base font-bold text-[#1b141c]">
+                    <span className="font-display text-sm sm:text-base font-bold text-[#281a1c]">
                       {voiceSettings.aiVoiceName}
                     </span>
                     {activeFollowUp && (
@@ -558,7 +558,7 @@ export function LiveInterviewStage({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#4c3f4e]">
+                  <p className="text-xs text-[#514042]">
                     {isAiSpeaking
                       ? 'AI Interviewer speaking question via TTS...'
                       : isMuted
@@ -580,40 +580,40 @@ export function LiveInterviewStage({
 
             {isAiSpeaking && (
               <div className="space-y-1">
-                <div className="h-1 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[#eee5e2]">
                   <div
                     className="h-full brand-ribbon transition-all duration-100"
                     style={{ width: `${Math.round(aiSpeechProgress * 100)}%` }}
                   />
                 </div>
                 <div className="flex justify-end">
-                  <span className="font-mono text-[10px] font-semibold text-[#68586a] tabular-nums">
+                  <span className="font-mono text-[10px] font-semibold text-[#705b5d] tabular-nums">
                     AI TTS · {Math.round(aiSpeechProgress * 100)}%
                   </span>
                 </div>
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-5 space-y-3">
+            <div className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#c81e1e]">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#aa2630]">
                   {activeFollowUp
                     ? 'Adaptive Follow-Up Prompt'
                     : `Structured Prompt ${questionIndex + 1} of ${totalQuestions}`}
                 </span>
-                <span className="capitalize rounded-full bg-white border border-[#bb8dc1]/35 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#4c3f4e]">
+                <span className="capitalize rounded-full bg-white border border-[#c5a09b]/35 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#514042]">
                   {currentQuestion.competency
                     .replace(/([A-Z])/g, ' $1')
                     .trim()}
                 </span>
               </div>
 
-              <h2 className="font-display text-lg sm:text-xl font-bold leading-snug text-[#1b141c] tracking-[-0.02em]">
+              <h2 className="font-display text-lg sm:text-xl font-bold leading-snug text-[#281a1c] tracking-[-0.02em]">
                 {currentPrompt}
               </h2>
 
               {activeFollowUp?.reason && (
-                <p className="text-xs text-[#68586a]">
+                <p className="text-xs text-[#705b5d]">
                   Adaptive rationale: {activeFollowUp.reason}
                 </p>
               )}
@@ -626,7 +626,7 @@ export function LiveInterviewStage({
                 disabled={isSubmitting}
                 onClick={handleReplayQuestion}
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+                <RotateCcw className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 Replay Question (TTS)
               </GradientButton>
 
@@ -643,7 +643,7 @@ export function LiveInterviewStage({
                   </>
                 ) : (
                   <>
-                    <VolumeX className="h-3.5 w-3.5 text-[#4c3f4e]" aria-hidden="true" />
+                    <VolumeX className="h-3.5 w-3.5 text-[#514042]" aria-hidden="true" />
                     Skip Audio / Mute
                   </>
                 )}

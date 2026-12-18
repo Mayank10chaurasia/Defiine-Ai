@@ -1,3 +1,5 @@
+import { SelectDropdown } from '../ui/SelectDropdown';
+import { editorialAssets } from '../../assets/editorialAssets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -5,10 +7,8 @@ import {
   CameraOff,
   CheckCircle2,
   Mic,
-  Play,
   ShieldCheck,
   Sparkles,
-  Square,
   Volume2,
   X,
   Zap,
@@ -21,10 +21,9 @@ import {
   type SpeakHandle,
 } from '../../utils/tts';
 import {
+  AudioPreviewButton,
   GradientButton,
   WaveformVisualizer,
-  aiInterviewerOrbImg,
-  candidateVoiceStudioImg,
 } from '../layout/BrandPrimitives';
 
 export interface PreInterviewLobbyProps {
@@ -231,16 +230,16 @@ export function PreInterviewLobby({
       {missingRoleId && (
         <div
           role="status"
-          className="flex items-start justify-between gap-4 rounded-2xl border border-[#eb7b5c]/60 bg-white px-5 py-3.5 shadow-xs"
+          className="flex items-start justify-between gap-4 rounded-2xl border border-[#d1876d]/60 bg-white px-5 py-3.5 shadow-xs"
         >
-          <div className="flex items-start gap-3 text-sm text-[#1b141c]">
+          <div className="flex items-start gap-3 text-sm text-[#281a1c]">
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#c81e1e]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#aa2630]"
               aria-hidden="true"
             />
             <div>
               <span className="font-semibold">Requested role template unavailable:</span>{' '}
-              <code className="rounded bg-[#f7f3f7] px-1.5 py-0.5 text-xs">
+              <code className="rounded bg-[#f8f2f0] px-1.5 py-0.5 text-xs">
                 {missingRoleId}
               </code>{' '}
               was not found. Defaulted cleanly to{' '}
@@ -254,7 +253,7 @@ export function PreInterviewLobby({
             type="button"
             onClick={onDismissMissingRole}
             aria-label="Dismiss role fallback notice"
-            className="rounded-full p-1 text-[#4c3f4e] hover:bg-[#ece5eb] cursor-pointer"
+            className="rounded-full p-1 text-[#514042] hover:bg-[#eee5e2] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -269,16 +268,16 @@ export function PreInterviewLobby({
           className="lg:col-span-7 min-w-0 surface-card relative overflow-hidden rounded-3xl p-6 sm:p-8 space-y-6"
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 brand-ribbon" aria-hidden="true" />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece5eb] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee5e2] pb-5">
             <div className="min-w-0">
               <div className="inline-flex items-center gap-2 rounded-full coral-orchid-pill px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Candidate Pre-Interview Studio
               </div>
-              <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#1b141c]">
+              <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#281a1c]">
                 Configure Your Voice &amp; TTS Session
               </h1>
-              <p className="mt-1.5 text-sm text-[#4c3f4e] leading-relaxed">
+              <p className="mt-1.5 text-sm text-[#514042] leading-relaxed">
                 Respond via Type-to-Speech (TTS), live microphone dictation, or
                 both—with zero camera requirement.
               </p>
@@ -290,7 +289,7 @@ export function PreInterviewLobby({
             <div className="space-y-1.5 min-w-0">
               <label
                 htmlFor="candidate-name"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
               >
                 Candidate Name
               </label>
@@ -304,13 +303,13 @@ export function PreInterviewLobby({
                 }}
                 placeholder="Maya Lin"
                 required
-                className="w-full rounded-2xl border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-2.5 text-sm text-[#1b141c] transition-colors focus:bg-white focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80"
+                className="w-full rounded-2xl border border-[#c5a09b]/45 bg-[#f8f2f0] px-4 py-2.5 text-sm text-[#281a1c] transition-colors focus:bg-white focus:border-[#aa2630] focus:outline-none focus:ring-2 focus:ring-[#aa2630]/80"
               />
             </div>
             <div className="space-y-1.5 min-w-0">
               <label
                 htmlFor="candidate-email"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
               >
                 Email for Scorecard
               </label>
@@ -324,7 +323,7 @@ export function PreInterviewLobby({
                 }}
                 placeholder="maya.lin@example.com"
                 required
-                className="w-full rounded-2xl border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-2.5 text-sm text-[#1b141c] transition-colors focus:bg-white focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80"
+                className="w-full rounded-2xl border border-[#c5a09b]/45 bg-[#f8f2f0] px-4 py-2.5 text-sm text-[#281a1c] transition-colors focus:bg-white focus:border-[#aa2630] focus:outline-none focus:ring-2 focus:ring-[#aa2630]/80"
               />
             </div>
           </div>
@@ -333,31 +332,20 @@ export function PreInterviewLobby({
           <div className="space-y-2 min-w-0">
             <label
               htmlFor="role-track-select"
-              className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+              className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
             >
               Interview Role Track ({templates.length} Active)
             </label>
-            <select
-              id="role-track-select"
-              value={selectedTemplate?.id ?? ''}
-              onChange={(e) => onSelectTemplate(e.target.value)}
-              className="w-full rounded-2xl border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm font-medium text-[#1b141c] transition-colors focus:bg-white focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80"
-            >
-              {templates.map((tpl) => (
-                <option key={tpl.id} value={tpl.id}>
-                  {tpl.roleTitle} · {tpl.seniority} ({tpl.questions.length} Qs)
-                </option>
-              ))}
-            </select>
+            <SelectDropdown id="role-track-select" value={selectedTemplate?.id??''} options={templates.map(t=>({value:t.id,label:`${t.roleTitle} · ${t.seniority} (${t.questions.length} Qs)`}))} onChange={onSelectTemplate}/>
             {selectedTemplate && (
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#4c3f4e]">
-                <span className="rounded-full bg-[#ece5eb] px-2.5 py-1 font-medium text-[#1b141c]">
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#514042]">
+                <span className="rounded-full bg-[#eee5e2] px-2.5 py-1 font-medium text-[#281a1c]">
                   {selectedTemplate.department}
                 </span>
-                <span className="rounded-full bg-[#f7f3f7] border border-[#bb8dc1]/30 px-2.5 py-1">
+                <span className="rounded-full bg-[#f8f2f0] border border-[#c5a09b]/30 px-2.5 py-1">
                   {selectedTemplate.location}
                 </span>
-                <span className="rounded-full bg-[#f7f3f7] border border-[#bb8dc1]/30 px-2.5 py-1 font-mono text-[11px] tabular-nums">
+                <span className="rounded-full bg-[#f8f2f0] border border-[#c5a09b]/30 px-2.5 py-1 font-mono text-[11px] tabular-nums">
                   {selectedTemplate.questions.length} Structured Prompts ·{' '}
                   {selectedTemplate.followUpDepth} Follow-Ups
                 </span>
@@ -366,11 +354,11 @@ export function PreInterviewLobby({
           </div>
 
           {/* Audio & TTS Studio Check */}
-          <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-5 space-y-4">
+          <div className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Volume2 className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
-                <h2 className="font-display text-sm sm:text-base font-bold text-[#1b141c]">
+                <Volume2 className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
+                <h2 className="font-display text-sm sm:text-base font-bold text-[#281a1c]">
                   Audio &amp; TTS Studio Check
                 </h2>
               </div>
@@ -386,47 +374,21 @@ export function PreInterviewLobby({
               <div className="space-y-1.5 min-w-0">
                 <label
                   htmlFor="ai-voice-select"
-                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
                 >
                   AI Interviewer Voice
                 </label>
-                <select
-                  id="ai-voice-select"
-                  value={voiceSettings.aiVoiceName}
-                  onChange={(e) =>
-                    onUpdateVoiceSettings({ aiVoiceName: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[#bb8dc1]/45 bg-white px-3 py-2 text-xs font-medium text-[#1b141c] transition-colors focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80"
-                >
-                  {voices.map((v) => (
-                    <option key={v.id} value={v.label}>
-                      {v.label} — {v.tone}
-                    </option>
-                  ))}
-                </select>
+                <SelectDropdown id="ai-voice-select" value={voiceSettings.aiVoiceName} options={voices.map(v=>({value:v.label,label:v.label+' — '+v.tone}))} onChange={v=>onUpdateVoiceSettings({aiVoiceName:v})}/>
               </div>
 
               <div className="space-y-1.5 min-w-0">
                 <label
                   htmlFor="candidate-voice-select"
-                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
                 >
                   Candidate TTS Voice
                 </label>
-                <select
-                  id="candidate-voice-select"
-                  value={voiceSettings.candidateVoiceName}
-                  onChange={(e) =>
-                    onUpdateVoiceSettings({ candidateVoiceName: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[#bb8dc1]/45 bg-white px-3 py-2 text-xs font-medium text-[#1b141c] transition-colors focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80"
-                >
-                  {voices.map((v) => (
-                    <option key={v.id} value={v.label}>
-                      {v.label} — {v.tone}
-                    </option>
-                  ))}
-                </select>
+                <SelectDropdown id="candidate-voice-select" value={voiceSettings.candidateVoiceName} options={voices.map(v=>({value:v.label,label:v.label+' — '+v.tone}))} onChange={v=>onUpdateVoiceSettings({candidateVoiceName:v})}/>
               </div>
             </div>
 
@@ -436,15 +398,15 @@ export function PreInterviewLobby({
                 <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <label
                     htmlFor="tts-rate-slider"
-                    className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c3f4e]"
+                    className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#514042]"
                   >
                     Speech Rate
                   </label>
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded-md border border-[#bb8dc1]/35 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#68586a]">
+                    <span className="rounded-md border border-[#c5a09b]/35 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#705b5d]">
                       0.85x–1.25x
                     </span>
-                    <span className="rounded-md bg-[#1b141c] px-2 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
+                    <span className="rounded-md bg-[#281a1c] px-2 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
                       {voiceSettings.rate.toFixed(2)}x
                     </span>
                   </div>
@@ -459,75 +421,52 @@ export function PreInterviewLobby({
                   onChange={(e) =>
                     onUpdateVoiceSettings({ rate: parseFloat(e.target.value) })
                   }
-                  className="w-full accent-[#c81e1e] cursor-pointer"
+                  className="w-full accent-[#aa2630] cursor-pointer"
                 />
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-[#bb8dc1]/35 bg-white px-3.5 py-2.5 cursor-pointer hover:border-[#eb7b5c]/70 transition-colors">
-                <span className="flex items-center gap-2 text-xs font-semibold text-[#1b141c]">
-                  <Zap className="h-3.5 w-3.5 shrink-0 text-[#f03737]" aria-hidden="true" />
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-[#c5a09b]/35 bg-white px-3.5 py-2.5 cursor-pointer hover:border-[#d1876d]/70 transition-colors">
+                <span className="flex items-center gap-2 text-xs font-semibold text-[#281a1c]">
+                  <Zap className="h-3.5 w-3.5 shrink-0 text-[#ca4148]" aria-hidden="true" />
                   Fast Preview (Headless-Friendly)
                 </span>
                 <input
                   type="checkbox"
                   checked={fastPreview}
                   onChange={(e) => onToggleFastPreview(e.target.checked)}
-                  className="h-4 w-4 shrink-0 accent-[#c81e1e] cursor-pointer"
+                  className="h-4 w-4 shrink-0 accent-[#aa2630] cursor-pointer"
                 />
               </label>
             </div>
 
             {/* Test Buttons + Progress */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <GradientButton
-                variant="secondary"
-                size="sm"
+              <AudioPreviewButton
+                active={testingTarget === 'ai'}
+                label="Test AI Voice"
+                activeLabel="Stop AI Voice Test"
                 onClick={() => handleTestVoice('ai')}
-              >
-                {testingTarget === 'ai' ? (
-                  <>
-                    <Square className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
-                    Stop AI Voice Test
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
-                    Test AI Voice
-                  </>
-                )}
-              </GradientButton>
-
-              <GradientButton
-                variant="orchid"
-                size="sm"
+              />
+              <AudioPreviewButton
+                active={testingTarget === 'candidate'}
+                label="Test Candidate TTS"
+                activeLabel="Stop Candidate TTS"
                 onClick={() => handleTestVoice('candidate')}
-              >
-                {testingTarget === 'candidate' ? (
-                  <>
-                    <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                    Stop Candidate TTS
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Test Candidate TTS
-                  </>
-                )}
-              </GradientButton>
+              />
 
               <button
                 type="button"
                 onClick={handleToggleCamera}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#bb8dc1]/45 bg-white px-3.5 py-2 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb]/60 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a09b]/45 bg-white px-3.5 py-2 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2]/60 transition-colors cursor-pointer"
               >
                 {cameraEnabled ? (
                   <>
-                    <CameraOff className="h-3.5 w-3.5 text-[#4c3f4e]" aria-hidden="true" />
+                    <CameraOff className="h-3.5 w-3.5 text-[#514042]" aria-hidden="true" />
                     Hide Optional Camera
                   </>
                 ) : (
                   <>
-                    <Camera className="h-3.5 w-3.5 text-[#4c3f4e]" aria-hidden="true" />
+                    <Camera className="h-3.5 w-3.5 text-[#514042]" aria-hidden="true" />
                     Optional Camera Check
                   </>
                 )}
@@ -536,17 +475,17 @@ export function PreInterviewLobby({
 
             {testingTarget && (
               <div className="space-y-1">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eee5e2]">
                   <div
                     className="h-full brand-ribbon transition-all duration-100"
                     style={{ width: `${Math.round(testProgress * 100)}%` }}
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-medium text-[#4c3f4e]">
+                  <p className="text-[11px] font-medium text-[#514042]">
                     Playing {testingTarget === 'ai' ? 'AI Interviewer' : 'Candidate TTS'} preview...
                   </p>
-                  <span className="font-mono text-[11px] font-semibold text-[#1b141c] tabular-nums">
+                  <span className="font-mono text-[11px] font-semibold text-[#281a1c] tabular-nums">
                     {Math.round(testProgress * 100)}%
                   </span>
                 </div>
@@ -554,24 +493,24 @@ export function PreInterviewLobby({
             )}
 
             {cameraEnabled && (
-              <div className="rounded-2xl border border-[#bb8dc1]/35 bg-white p-3.5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-[#c5a09b]/35 bg-white p-3.5 flex flex-col sm:flex-row items-center gap-4">
                 {cameraStatus === 'active' ? (
                   <video
                     ref={videoRef}
                     autoPlay
                     muted
                     playsInline
-                    className="h-24 w-36 rounded-xl object-cover border border-[#bb8dc1]/40 bg-[#ece5eb]"
+                    className="h-24 w-36 rounded-xl object-cover border border-[#c5a09b]/40 bg-[#eee5e2]"
                   />
                 ) : (
                   <img
-                    src={candidateVoiceStudioImg}
-                    alt="Candidate Voice Studio fallback badge"
-                    className="h-24 w-32 rounded-xl object-cover border border-[#bb8dc1]/40"
+                    src={editorialAssets.interviewFallbackEditorial}
+                    alt="Illustrated candidate preparing for a remote interview"
+                    className="editorial-art h-24 w-32 rounded-xl border border-[#c5a09b]/40"
                   />
                 )}
-                <div className="text-xs text-[#4c3f4e] space-y-1">
-                  <div className="font-semibold text-[#1b141c]">
+                <div className="text-xs text-[#514042] space-y-1">
+                  <div className="font-semibold text-[#281a1c]">
                     {cameraStatus === 'active'
                       ? 'Camera Preview Ready (Optional)'
                       : 'Voice & TTS Studio Mode Active'}
@@ -585,7 +524,7 @@ export function PreInterviewLobby({
           {validationError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-2xl border border-[#c81e1e]/40 bg-[#c81e1e]/8 px-4 py-3 text-xs font-semibold text-[#c81e1e]"
+              className="flex items-center gap-2 rounded-2xl border border-[#aa2630]/40 bg-[#aa2630]/8 px-4 py-3 text-xs font-semibold text-[#aa2630]"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               {validationError}
@@ -593,8 +532,8 @@ export function PreInterviewLobby({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <div className="flex items-center gap-2 text-xs text-[#68586a]">
-              <Mic className="h-4 w-4 shrink-0 text-[#f03737]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs text-[#705b5d]">
+              <Mic className="h-4 w-4 shrink-0 text-[#ca4148]" aria-hidden="true" />
               <span>Estimated 4–6 min · Saved automatically to Recruiter Hub</span>
             </div>
             <GradientButton type="submit" variant="primary" size="lg">
@@ -610,73 +549,73 @@ export function PreInterviewLobby({
             <div className="studio-plinth relative overflow-hidden rounded-2xl p-5 flex items-center gap-4">
               <div className="relative shrink-0 p-2">
                 <div
-                  className="pointer-events-none absolute inset-0 rounded-full border border-[#eb7b5c]/40"
+                  className="pointer-events-none absolute inset-0 rounded-full border border-[#d1876d]/40"
                   aria-hidden="true"
                 />
                 <div
-                  className="pointer-events-none absolute inset-1.5 rounded-full border border-[#bb8dc1]/40"
+                  className="pointer-events-none absolute inset-1.5 rounded-full border border-[#c5a09b]/40"
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#eb7b5c]/35 to-[#bb8dc1]/35 blur-md animate-orb-breathe"
+                  className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#d1876d]/35 to-[#c5a09b]/35 blur-md animate-orb-breathe"
                   aria-hidden="true"
                 />
                 <img
-                  src={aiInterviewerOrbImg}
-                  alt="Define.ai voice interviewer orb"
-                  className="relative h-20 w-20 rounded-full object-cover border-2 border-white shadow-md"
+                  src={editorialAssets.lobbyVoicePortrait}
+                  alt="Illustrated voice assistant ready to interview"
+                  className="editorial-art editorial-avatar relative h-20 w-20 rounded-full border-2 border-white shadow-md"
                 />
               </div>
               <div className="min-w-0 space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1b141c] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#f03737]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#281a1c] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-white">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ca4148]" />
                   AI Interviewer Ready
                 </span>
-                <h2 className="font-display text-base sm:text-lg font-bold text-[#1b141c] truncate">
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#281a1c] truncate">
                   {voiceSettings.aiVoiceName}
                 </h2>
-                <p className="text-xs text-[#4c3f4e] leading-relaxed">
+                <p className="text-xs text-[#514042] leading-relaxed">
                   Structured questions with real-time adaptive follow-ups tied
                   to {selectedTemplate?.roleTitle ?? 'your role rubric'}.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#bb8dc1]/30 bg-[#f7f3f7] p-5 space-y-3">
-              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#1b141c]">
-                <ShieldCheck className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+            <div className="rounded-2xl border border-[#c5a09b]/30 bg-[#f8f2f0] p-5 space-y-3">
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#281a1c]">
+                <ShieldCheck className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
                 Transparent AI &amp; Equity Disclosure
               </div>
-              <ul className="space-y-2.5 text-xs text-[#4c3f4e] leading-relaxed">
+              <ul className="space-y-2.5 text-xs text-[#514042] leading-relaxed">
                 <li className="flex items-start gap-2">
                   <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c81e1e]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#aa2630]"
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="text-[#1b141c]">Zero facial or vocal-tone scoring:</strong>{' '}
+                    <strong className="text-[#281a1c]">Zero facial or vocal-tone scoring:</strong>{' '}
                     Define.ai evaluates semantic content, reasoning structure,
                     and rubric coverage only—never webcam expressions or pitch.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c81e1e]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#aa2630]"
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="text-[#1b141c]">TTS-first parity:</strong>{' '}
+                    <strong className="text-[#281a1c]">TTS-first parity:</strong>{' '}
                     Answers submitted via Type-to-Speech and microphone
                     dictation are normalized identically for fair evaluation.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c81e1e]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#aa2630]"
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="text-[#1b141c]">NYC LL 144 &amp; EU AI Act aligned:</strong>{' '}
+                    <strong className="text-[#281a1c]">NYC LL 144 &amp; EU AI Act aligned:</strong>{' '}
                     Every score links to an explicit transcript turn and
                     pre-defined competency signal.
                   </span>
@@ -686,19 +625,19 @@ export function PreInterviewLobby({
 
             {selectedTemplate && (
               <div className="space-y-2.5">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#68586a]">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#705b5d]">
                   Competencies Covered in This Session
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {selectedTemplate.questions.map((q, idx) => (
                     <div
                       key={q.id}
-                      className="flex items-center gap-2 rounded-xl border border-[#bb8dc1]/30 bg-white px-3 py-2 text-xs"
+                      className="flex items-center gap-2 rounded-xl border border-[#c5a09b]/30 bg-white px-3 py-2 text-xs"
                     >
-                      <span className="rounded-md bg-[#f7f3f7] border border-[#bb8dc1]/35 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#c81e1e] tabular-nums shrink-0">
+                      <span className="rounded-md bg-[#f8f2f0] border border-[#c5a09b]/35 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#aa2630] tabular-nums shrink-0">
                         Q{idx + 1}
                       </span>
-                      <span className="capitalize font-medium text-[#1b141c] truncate">
+                      <span className="capitalize font-medium text-[#281a1c] truncate">
                         {q.competency.replace(/([A-Z])/g, ' $1').trim()}
                       </span>
                     </div>

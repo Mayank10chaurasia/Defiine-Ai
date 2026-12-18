@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import {completedInterviewRounds} from '../../utils/recruitmentReports';
 import {
   Bar,
   BarChart,
@@ -18,7 +19,6 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  ArrowUpRight,
   Briefcase,
   CheckCircle2,
   Mic,
@@ -43,11 +43,13 @@ interface OverviewAnalyticsProps {
 }
 
 const STATUS_CHART_COLORS: Record<CandidateStatus, string> = {
-  New: '#ece5eb',
-  'AI Interviewed': '#bb8dc1',
-  Shortlisted: '#eb7b5c',
-  Advanced: '#1b141c',
-  Rejected: '#f03737',
+  New: '#eee5e2',
+  'Screening passed':'#9a9a9a',
+  Hired:'#39764a',
+  'AI Interviewed': '#c5a09b',
+  Shortlisted: '#d1876d',
+  Advanced: '#281a1c',
+  Rejected: '#ca4148',
 };
 
 interface LegendPayloadItem {
@@ -69,11 +71,11 @@ function renderAccessibleLegend({
           className="recharts-legend-item inline-flex items-center gap-1.5"
         >
           <span
-            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-[#bb8dc1]/60"
-            style={{ backgroundColor: entry.color ?? '#1b141c' }}
+            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-[#c5a09b]/60"
+            style={{ backgroundColor: entry.color ?? '#281a1c' }}
             aria-hidden="true"
           />
-          <span className="recharts-legend-item-text text-xs font-medium text-[#4c3f4e]">
+          <span className="recharts-legend-item-text text-xs font-medium text-[#514042]">
             {entry.value}
           </span>
         </li>
@@ -90,10 +92,10 @@ function EmptyChartState({
   message: string;
 }) {
   return (
-    <div className="flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#bb8dc1]/45 bg-[#f7f3f7] px-6 text-center">
-      <Sparkles className="mb-2 h-6 w-6 text-[#bb8dc1]" aria-hidden="true" />
-      <p className="text-sm font-semibold text-[#1b141c]">{title}</p>
-      <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#68586a]">
+    <div className="flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#c5a09b]/45 bg-[#f8f2f0] px-6 text-center">
+      <Sparkles className="mb-2 h-6 w-6 text-[#c5a09b]" aria-hidden="true" />
+      <p className="text-sm font-semibold text-[#281a1c]">{title}</p>
+      <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#705b5d]">
         {message}
       </p>
     </div>
@@ -112,16 +114,14 @@ export function OverviewAnalytics({
       (sum, r) => sum + r.openPositions,
       0
     );
-    const completedInterviews = candidates.filter(
-      (c) => c.status !== 'New' && (c.transcript.length > 0 || c.overallScore > 0)
-    );
+    const completedInterviews = completedInterviewRounds(candidates);
     const shortlistedOrAdvanced = candidates.filter(
       (c) => c.status === 'Shortlisted' || c.status === 'Advanced'
     );
     const shortlistRate =
       completedInterviews.length > 0
         ? Math.round(
-            (shortlistedOrAdvanced.length / completedInterviews.length) * 100
+            (shortlistedOrAdvanced.filter(c=>completedInterviews.some(r=>r.applicationId===c.id)).length / new Set(completedInterviews.map(r=>r.applicationId)).size) * 100
           )
         : 0;
     const avgScore =
@@ -167,6 +167,8 @@ export function OverviewAnalytics({
   const statusDistributionData = useMemo(() => {
     const statuses: CandidateStatus[] = [
       'New',
+      'Screening passed',
+      'Hired',
       'AI Interviewed',
       'Shortlisted',
       'Advanced',
@@ -233,10 +235,10 @@ export function OverviewAnalytics({
 
   const tooltipContentStyle = {
     backgroundColor: '#ffffff',
-    borderColor: 'rgba(187, 141, 193, 0.45)',
+    borderColor: 'rgba(197, 160, 155, 0.45)',
     borderRadius: '14px',
-    boxShadow: '0 14px 30px -12px rgba(27,20,28,0.18)',
-    color: '#1b141c',
+    boxShadow: '0 14px 30px -12px rgba(40,26,28,0.18)',
+    color: '#281a1c',
     fontSize: '12px',
     fontFamily: 'Plus Jakarta Sans, sans-serif',
   } as const;
@@ -255,21 +257,20 @@ export function OverviewAnalytics({
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ece5eb] text-[#1b141c]">
-              <Briefcase className="h-5 w-5 text-[#c81e1e]" aria-hidden="true" />
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#eee5e2] text-[#281a1c]">
+              <Briefcase className="h-5 w-5 text-[#aa2630]" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#f7f3f7] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#4c3f4e] border border-[#bb8dc1]/30 tabular-nums">
+            <span className="text-xs font-semibold text-[#166534] tabular-nums">
               {metrics.totalOpenSeats} open seats
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#68586a] group-hover:text-[#c81e1e]" />
             </span>
           </div>
-          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#68586a]">
+          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#705b5d]">
             Active Requisitions
           </p>
-          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1b141c] tabular-nums">
+          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#281a1c] tabular-nums">
             {metrics.activeReqCount}
           </p>
-          <p className="mt-1 text-xs text-[#4c3f4e]">
+          <p className="mt-1 text-xs text-[#514042]">
             Synced with Interview Templates
           </p>
         </button>
@@ -280,77 +281,77 @@ export function OverviewAnalytics({
           className="surface-card surface-card-interactive group relative min-w-0 overflow-hidden rounded-3xl p-5 pt-6 text-left cursor-pointer"
         >
           <span
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#f03737]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#ca4148]"
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ece5eb] text-[#1b141c]">
-              <Users className="h-5 w-5 text-[#f03737]" aria-hidden="true" />
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#eee5e2] text-[#281a1c]">
+              <Users className="h-5 w-5 text-[#ca4148]" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#eb7b5c]/30 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1b141c] border border-[#eb7b5c]/60 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#d1876d]/30 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#281a1c] border border-[#d1876d]/60 tabular-nums">
               {metrics.newSubmissionCount > 0
                 ? `${metrics.newSubmissionCount} new studio`
                 : 'Pipeline live'}
             </span>
           </div>
-          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#68586a]">
+          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#705b5d]">
             Total Candidates
           </p>
-          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1b141c] tabular-nums">
+          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#281a1c] tabular-nums">
             {metrics.totalCandidates}
           </p>
-          <p className="mt-1 text-xs text-[#4c3f4e]">
+          <p className="mt-1 text-xs text-[#514042]">
             Across {requisitions.length} active role tracks
           </p>
         </button>
 
         <div className="surface-card surface-card-interactive relative min-w-0 overflow-hidden rounded-3xl p-5 pt-6">
           <span
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#eb7b5c]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#d1876d]"
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ece5eb] text-[#1b141c]">
-              <Mic className="h-5 w-5 text-[#eb7b5c]" aria-hidden="true" />
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#eee5e2] text-[#281a1c]">
+              <Mic className="h-5 w-5 text-[#d1876d]" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#bb8dc1]/30 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1b141c] border border-[#bb8dc1]/60 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#c5a09b]/30 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#281a1c] border border-[#c5a09b]/60 tabular-nums">
               Avg {metrics.avgScore}/100
             </span>
           </div>
-          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#68586a]">
+          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#705b5d]">
             AI Interviews Completed
           </p>
-          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1b141c] tabular-nums">
+          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#281a1c] tabular-nums">
             {metrics.completedCount}
           </p>
-          <p className="mt-1 text-xs text-[#4c3f4e]">
+          <p className="mt-1 text-xs text-[#514042]">
             TTS + Voice rubric evaluated
           </p>
         </div>
 
         <div className="surface-card surface-card-interactive relative min-w-0 overflow-hidden rounded-3xl p-5 pt-6">
           <span
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#bb8dc1]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#c5a09b]"
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ece5eb] text-[#1b141c]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#eee5e2] text-[#281a1c]">
               <CheckCircle2
-                className="h-5 w-5 text-[#1b141c]"
+                className="h-5 w-5 text-[#281a1c]"
                 aria-hidden="true"
               />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#ece5eb] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1b141c] border border-[#bb8dc1]/45 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#eee5e2] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#281a1c] border border-[#c5a09b]/45 tabular-nums">
               {metrics.shortlistedCount} qualified
             </span>
           </div>
-          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#68586a]">
+          <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#705b5d]">
             Shortlist Rate
           </p>
-          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1b141c] tabular-nums">
+          <p className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#281a1c] tabular-nums">
             {metrics.shortlistRate}%
           </p>
-          <p className="mt-1 text-xs text-[#4c3f4e]">
+          <p className="mt-1 text-xs text-[#514042]">
             Shortlisted or Advanced of interviewed
           </p>
         </div>
@@ -362,14 +363,14 @@ export function OverviewAnalytics({
         <div className="surface-card min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold text-[#1b141c]">
+              <h2 className="font-display text-lg font-bold text-[#281a1c]">
                 Pipeline Funnel by Role
               </h2>
-              <p className="text-xs text-[#68586a]">
+              <p className="text-xs text-[#705b5d]">
                 Total candidates, AI interviewed, and shortlisted/advanced per requisition
               </p>
             </div>
-            <span className="rounded-full bg-[#f7f3f7] px-3 py-1 font-mono text-[11px] font-semibold text-[#4c3f4e] border border-[#bb8dc1]/30">
+            <span className="rounded-full bg-[#f8f2f0] px-3 py-1 font-mono text-[11px] font-semibold text-[#514042] border border-[#c5a09b]/30">
               Live Store
             </span>
           </div>
@@ -387,23 +388,23 @@ export function OverviewAnalytics({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(187, 141, 193, 0.25)"
+                  stroke="rgba(197, 160, 155, 0.25)"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="name"
                   tick={{
-                    fill: '#4c3f4e',
+                    fill: '#514042',
                     fontSize: 11,
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                   }}
-                  axisLine={{ stroke: 'rgba(187, 141, 193, 0.4)' }}
+                  axisLine={{ stroke: 'rgba(197, 160, 155, 0.4)' }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
                   tick={{
-                    fill: '#68586a',
+                    fill: '#705b5d',
                     fontSize: 11,
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                   }}
@@ -414,19 +415,19 @@ export function OverviewAnalytics({
                 <Legend content={renderAccessibleLegend} />
                 <Bar
                   dataKey="Candidates"
-                  fill="#bb8dc1"
+                  fill="#c5a09b"
                   radius={[8, 8, 0, 0]}
                   maxBarSize={28}
                 />
                 <Bar
                   dataKey="Interviewed"
-                  fill="#eb7b5c"
+                  fill="#d1876d"
                   radius={[8, 8, 0, 0]}
                   maxBarSize={28}
                 />
                 <Bar
                   dataKey="Qualified"
-                  fill="#f03737"
+                  fill="#ca4148"
                   radius={[8, 8, 0, 0]}
                   maxBarSize={28}
                 />
@@ -439,10 +440,10 @@ export function OverviewAnalytics({
         <div className="surface-card min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold text-[#1b141c]">
+              <h2 className="font-display text-lg font-bold text-[#281a1c]">
                 Candidate Status Distribution
               </h2>
-              <p className="text-xs text-[#68586a]">
+              <p className="text-xs text-[#705b5d]">
                 Real-time breakdown across pipeline stages
               </p>
             </div>
@@ -470,7 +471,7 @@ export function OverviewAnalytics({
                     <Cell
                       key={entry.name}
                       fill={entry.color}
-                      stroke={entry.name === 'New' ? '#bb8dc1' : '#ffffff'}
+                      stroke={entry.name === 'New' ? '#c5a09b' : '#ffffff'}
                       strokeWidth={1.5}
                     />
                   ))}
@@ -491,10 +492,10 @@ export function OverviewAnalytics({
         <div className="surface-card min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold text-[#1b141c]">
+              <h2 className="font-display text-lg font-bold text-[#281a1c]">
                 Average Competency Benchmark
               </h2>
-              <p className="text-xs text-[#68586a]">
+              <p className="text-xs text-[#705b5d]">
                 Mean semantic rubric scores across completed AI interviews vs. target bar
               </p>
             </div>
@@ -513,11 +514,11 @@ export function OverviewAnalytics({
                 outerRadius="72%"
                 data={competencyBenchmarkData}
               >
-                <PolarGrid stroke="rgba(187, 141, 193, 0.45)" />
+                <PolarGrid stroke="rgba(197, 160, 155, 0.45)" />
                 <PolarAngleAxis
                   dataKey="competency"
                   tick={{
-                    fill: '#1b141c',
+                    fill: '#281a1c',
                     fontSize: 11,
                     fontWeight: 600,
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
@@ -527,7 +528,7 @@ export function OverviewAnalytics({
                   angle={30}
                   domain={[0, 100]}
                   tick={{
-                    fill: '#68586a',
+                    fill: '#705b5d',
                     fontSize: 10,
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                   }}
@@ -535,15 +536,15 @@ export function OverviewAnalytics({
                 <Radar
                   name="Cohort Avg"
                   dataKey="Average"
-                  stroke="#f03737"
-                  fill="#eb7b5c"
+                  stroke="#ca4148"
+                  fill="#d1876d"
                   fillOpacity={0.45}
                 />
                 <Radar
                   name="Target Bar"
                   dataKey="Target"
-                  stroke="#1b141c"
-                  fill="#bb8dc1"
+                  stroke="#281a1c"
+                  fill="#c5a09b"
                   fillOpacity={0.22}
                 />
                 <Tooltip contentStyle={tooltipContentStyle} />
@@ -558,17 +559,17 @@ export function OverviewAnalytics({
           <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold text-[#1b141c]">
+                <h2 className="font-display text-lg font-bold text-[#281a1c]">
                   Recent Evaluation Feed
                 </h2>
-                <p className="text-xs text-[#68586a]">
+                <p className="text-xs text-[#705b5d]">
                   Click any candidate to inspect their TTS transcript &amp; rubric scorecard
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('candidates')}
-                className="font-mono text-xs font-semibold text-[#c81e1e] hover:underline cursor-pointer"
+                className="font-mono text-xs font-semibold text-[#aa2630] hover:underline cursor-pointer"
               >
                 View all ({candidates.length})
               </button>
@@ -586,25 +587,25 @@ export function OverviewAnalytics({
                     <button
                       type="button"
                       onClick={(e) => onOpenCandidate(cand, e.currentTarget)}
-                      className="w-full min-w-0 rounded-2xl border border-[#bb8dc1]/28 bg-[#f7f3f7]/80 px-4 py-3 text-left transition-all hover:border-[#bb8dc1] hover:bg-white cursor-pointer flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+                      className="w-full min-w-0 rounded-2xl border border-[#c5a09b]/28 bg-[#f8f2f0]/80 px-4 py-3 text-left transition-all hover:border-[#c5a09b] hover:bg-white cursor-pointer flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-sm text-[#1b141c] truncate">
+                          <span className="font-semibold text-sm text-[#281a1c] truncate">
                             {cand.name}
                           </span>
                           {cand.isNewSubmission && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#eb7b5c]/40 border border-[#eb7b5c] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1b141c]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#d1876d]/40 border border-[#d1876d] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#281a1c]">
                               New AI Interview
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-[#4c3f4e] truncate">
+                        <p className="mt-0.5 text-xs text-[#514042] truncate">
                           {cand.roleTitle}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <span className="font-mono text-xs font-bold text-[#1b141c] tabular-nums">
+                        <span className="font-mono text-xs font-bold text-[#281a1c] tabular-nums">
                           {cand.overallScore > 0 ? `${cand.overallScore}/100` : '—'}
                         </span>
                         <StatusPill status={cand.status} />

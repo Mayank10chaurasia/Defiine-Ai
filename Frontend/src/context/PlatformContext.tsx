@@ -11,6 +11,11 @@ import {
   createScorecardRemote,
   deleteTemplateRemote,
   fetchRecruiterDashboard,
+  fetchMyApplications,
+  submitApplication,
+  scheduleCandidateInterview,
+  type InvitationDelivery,
+  type ApplicationEmailDelivery,
   fetchTemplates,
   resetRecruiterDemoRemote,
   updateCandidateRemote,
@@ -23,6 +28,7 @@ import {
   SEED_PLATFORM_STATE,
 } from '../data/mockData';
 import type {
+  AuthUser,
   BackendStatus,
   CandidateRecord,
   CandidateStatus,
@@ -36,6 +42,21 @@ import type {
 import { useOptionalAuth } from './AuthContext';
 
 export const PLATFORM_STORAGE_KEY = 'defineai_platform_v1';
+const stateKey = () => import.meta.env.VITE_APPROVED_PREVIEW === 'true' ? 'defineai_preview_recruitment_v3' : PLATFORM_STORAGE_KEY;
+const isPreview = () => import.meta.env.VITE_APPROVED_PREVIEW === 'true';
+function previewCandidate(job: InterviewTemplate, name: string, email: string, id: string): CandidateRecord {
+  return {id,name,email,roleId:job.id,roleTitle:job.roleTitle,appliedAt:new Date().toISOString(),status:'New',overallScore:0,scores:{technical:0,communication:0,problemSolving:0,roleAlignment:0},summary:'Application received. Interview pending.',strengths:[],improvements:[],integrityNote:'',recruiterNotes:'',transcript:[]};
+}
+function linkedPreviewRecords(): CandidateRecord[] {
+  const pending = previewCandidate(SEED_PLATFORM_STATE.templates[0], 'Maya Lin', 'candidate@define.ai', 'cand-preview-maya');
+  pending.interviewSchedule = { startsAt: new Date(Date.now()+86400000*2).toISOString(), durationMinutes: 35 };
+  const done = previewCandidate(SEED_PLATFORM_STATE.templates[3], 'Maya Lin', 'candidate@define.ai', 'cand-preview-maya-completed');
+  done.appliedAt=new Date(Date.now()-86400000*5).toISOString();done.interviewedAt=new Date(Date.now()-86400000*2).toISOString();done.status='AI Interviewed';done.overallScore=83;
+  done.scores={technical:85,communication:81,problemSolving:84,roleAlignment:82};done.summary='Interview completed. The hiring team is reviewing your application.';
+  done.transcript=[{id:'maya-preview-turn-1',questionIndex:0,question:'Describe a component system you built and how you verified accessibility.',isFollowUp:false,candidateAnswer:'I built reusable form and layout components and tested keyboard focus, screen reader labels and responsive behavior.',responseMode:'voice',durationSeconds:51,turnScore:83,rubricSignal:'Sample interview evidence',timestamp:done.interviewedAt}];
+  return [pending,done];
+}
+
 
 export interface CompleteInterviewInput {
   name: string;
@@ -58,11 +79,15 @@ interface PlatformContextValue {
   requisitions: RequisitionSummary[];
   backendStatus: BackendStatus;
   refreshFromBackend: () => Promise<void>;
+  scheduleInterview: (candidateId: string, startsAt: string, durationMinutes: number, nextRound?:boolean) => Promise<InvitationDelivery>;
+  applyForJob: (job: InterviewTemplate, user: AuthUser) => Promise<CandidateRecord & {emailDelivery?:ApplicationEmailDelivery}>;
   ingestCandidateRecord: (record: CandidateRecord) => void;
   completeInterview: (input: CompleteInterviewInput) => CandidateRecord;
-  updateCandidateStatus: (candidateId: string, status: CandidateStatus) => void;
-  updateCandidateNotes: (candidateId: string, recruiterNotes: string) => void;
+  updateCandidateStatus: (candidateId: string, status: CandidateStatus) => Promise<ApplicationEmailDelivery>;
+  updateCandidateNotes: (candidateId: string, recruiterNotes: string) => Promise<void>;
   saveTemplate: (template: InterviewTemplate) => boolean;
+  savePosting: (template:InterviewTemplate)=>Promise<InterviewTemplate>;
+  removePosting: (templateId:string)=>Promise<void>;
   deleteTemplate: (templateId: string) => boolean;
   updateTemplatePositions: (templateId: string, openPositions: number) => void;
   updateVoiceSettings: (patch: Partial<VoiceSettings>) => void;
@@ -120,7 +145,7 @@ function cloneSeedState(): PlatformState {
         expectedSignals: [...q.expectedSignals],
       })),
     })),
-    candidates: SEED_PLATFORM_STATE.candidates.map((c) => ({
+    candidates: [...SEED_PLATFORM_STATE.candidates, ...(isPreview() ? linkedPreviewRecords() : [])].map((c) => ({
       ...c,
       scores: { ...c.scores },
       strengths: [...c.strengths],
@@ -136,7 +161,7 @@ function loadInitialState(): PlatformState {
     return cloneSeedState();
   }
   try {
-    const raw = window.localStorage.getItem(PLATFORM_STORAGE_KEY);
+    const raw = window.localStorage.getItem(stateKey());
     if (!raw) return cloneSeedState();
     const parsed: unknown = JSON.parse(raw);
     if (isValidPlatformState(parsed)) {
@@ -157,7 +182,7 @@ function loadInitialState(): PlatformState {
 function persistState(state: PlatformState): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
-    window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(stateKey(), JSON.stringify(state));
   } catch {
     // Ignore QuotaExceededError / SecurityError in restricted environments
   }
@@ -167,27 +192,36 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const auth = useOptionalAuth();
   const authToken = auth?.token ?? null;
   const authRole = auth?.user?.role ?? null;
+  const verificationPending = Boolean(auth?.user?.verificationPending);
   const isAuthLoading = auth?.isAuthLoading ?? false;
 
-  const [state, setState] = useState<PlatformState>(() => loadInitialState());
+  const isolatedLiveAccount = Boolean(auth) && !isPreview();
+  const [state, setState] = useState<PlatformState>(() => isolatedLiveAccount ? {version:1,templates:[],candidates:[],voiceSettings:{...DEFAULT_VOICE_SETTINGS}} : loadInitialState());
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking');
   const templatesRef = useRef<InterviewTemplate[]>(state.templates);
+  const liveAccount = useRef(authToken+":"+authRole);
+  liveAccount.current=authToken+":"+authRole;
+  useEffect(()=>{if(isolatedLiveAccount)setState({version:1,templates:[],candidates:[],voiceSettings:{...DEFAULT_VOICE_SETTINGS}});},[authToken,authRole,isolatedLiveAccount]);
 
   useEffect(() => {
     templatesRef.current = state.templates;
-    persistState(state);
-  }, [state]);
+    if (!isolatedLiveAccount) persistState(state);
+  }, [state, isolatedLiveAccount]);
 
   const refreshFromBackend = useCallback(async () => {
     if (isAuthLoading) return;
+    if (isPreview()) { setBackendStatus('offline'); return; }
+    const account=liveAccount.current;
     try {
-      if (authRole === 'candidate' || (authToken && authRole !== 'recruiter')) {
-        const res = await fetchTemplates();
-        if (Array.isArray(res.templates) && res.templates.length > 0) {
+      if (verificationPending || authRole === 'candidate' || (authToken && authRole !== 'recruiter') || (isolatedLiveAccount && !authToken)) {
+        const [res, mine] = await Promise.all([fetchTemplates(), !verificationPending && authRole === "candidate" && authToken ? fetchMyApplications(authToken) : Promise.resolve({candidates: []})]);
+        if(liveAccount.current!==account)return;
+        if (Array.isArray(res.templates)) {
           templatesRef.current = res.templates;
           setState((prev) => ({
             ...prev,
             templates: res.templates,
+            candidates: mine.candidates,
           }));
         }
         setBackendStatus('connected');
@@ -195,7 +229,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       }
 
       const data = await fetchRecruiterDashboard(authToken);
-      if (Array.isArray(data.templates) && data.templates.length > 0) {
+      if(liveAccount.current!==account)return;
+      if (Array.isArray(data.templates)) {
         templatesRef.current = data.templates;
         setState({
           version: 1,
@@ -206,14 +241,52 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       }
       setBackendStatus('connected');
     } catch {
-      setBackendStatus('offline');
+      if(liveAccount.current===account)setBackendStatus('offline');
     }
-  }, [authRole, authToken, isAuthLoading]);
+  }, [authRole, authToken, verificationPending, isAuthLoading, isolatedLiveAccount]);
 
   useEffect(() => {
     if (isAuthLoading) return;
     void refreshFromBackend();
   }, [isAuthLoading, refreshFromBackend]);
+
+  useEffect(() => {
+    const sync = (event: StorageEvent) => { if (isPreview() && event.key === stateKey()) setState(loadInitialState()); };
+    const focus = () => { if (!isPreview() && authToken) void refreshFromBackend(); };
+    window.addEventListener('storage', sync);
+    window.addEventListener('focus', focus);
+    return () => { window.removeEventListener('storage',sync); window.removeEventListener('focus',focus); };
+  },[authToken,refreshFromBackend]);
+
+  const scheduleInterview = useCallback(async (candidateId: string, startsAt: string, durationMinutes: number,nextRound=false) => {
+    if (!authToken || authRole !== 'recruiter') throw new Error('Recruiter account required.');
+    const interviewSchedule = {startsAt,durationMinutes};
+    const account=liveAccount.current;
+    const result = isPreview() ? null : await scheduleCandidateInterview(authToken,candidateId,{...interviewSchedule,nextRound});
+    const saved=result?.candidate;
+    if(liveAccount.current!==account)throw new Error('Your account changed. Sign in again.');
+    setState(prev=>({...prev,candidates:prev.candidates.map(c=>{
+      if(c.id!==candidateId)return c;if(saved)return saved;
+      const round=c.interviewRound||1;
+      const previousRounds=nextRound&&c.interviewedAt?[...(c.previousRounds||[]),{round,schedule:c.interviewSchedule,completedAt:c.interviewedAt,overallScore:c.overallScore,scores:c.scores,summary:c.summary,strengths:c.strengths,improvements:c.improvements,integrityNote:c.integrityNote,transcript:c.transcript}]:c.previousRounds;
+      const interviewRound=nextRound?round+1:round;
+      return {...c,...(nextRound?{interviewedAt:undefined,interviewTerminatedAt:undefined,overallScore:0,scores:{technical:0,communication:0,problemSolving:0,roleAlignment:0},summary:'Next interview round scheduled.',strengths:[],improvements:[],integrityNote:'',transcript:[],isNewSubmission:false}:{}),interviewSchedule,interviewRound,previousRounds,events:[...(c.events?.length?c.events:[{kind:'applied' as const,at:c.appliedAt}]),{kind:!nextRound&&c.interviewSchedule?'rescheduled' as const:'scheduled' as const,at:new Date().toISOString(),startsAt,round:interviewRound}]};
+    })}));
+    return result?.invitationDelivery??(isPreview()?'preview':'unavailable');
+  },[authRole,authToken]);
+  const applyForJob = useCallback(async (job: InterviewTemplate, user: AuthUser) => {
+    if (!authToken || user.role !== 'candidate') throw new Error('Sign in as a candidate to apply.');
+    const account=liveAccount.current;
+    const result=isPreview()?{candidate:previewCandidate(job,user.name,user.email,'cand-preview-'+job.id+'-'+user.id),emailDelivery:'preview' as const}:await submitApplication(authToken,job.id);
+    if(liveAccount.current!==account)throw new Error('Your account changed. Sign in again.');
+    const record=result.candidate;
+    setState(prev => {
+      const existing=prev.candidates.find(c=>c.roleId===job.id&&c.email.toLowerCase()===user.email.toLowerCase());
+      if(existing) return prev;
+      return {...prev,candidates:[record,...prev.candidates]};
+    });
+    return {...record,emailDelivery:result.emailDelivery??'unavailable'};
+  },[authToken]);
 
   const ingestCandidateRecord = useCallback((record: CandidateRecord) => {
     setState((prev) => {
@@ -270,7 +343,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
       setState((prev) => ({
         ...prev,
-        candidates: [newRecord, ...prev.candidates],
+        candidates: [newRecord, ...prev.candidates.filter(c=>!isPreview() || c.roleId!==newRecord.roleId || c.email.toLowerCase()!==newRecord.email.toLowerCase())],
       }));
 
       void createScorecardRemote(
@@ -308,30 +381,30 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     [authToken]
   );
 
-  const updateCandidateStatus = useCallback(
-    (candidateId: string, status: CandidateStatus) => {
-      setState((prev) => ({
-        ...prev,
-        candidates: prev.candidates.map((c) =>
-          c.id === candidateId ? { ...c, status } : c
-        ),
-      }));
-      void updateCandidateRemote(candidateId, { status }, authToken).catch(() => {});
-    },
-    [authToken]
-  );
+  const updateCandidateStatus = useCallback(async (candidateId:string,status:CandidateStatus)=>{
+    if(authToken&&!isPreview()){
+      const account=liveAccount.current;
+      const {candidate,emailDelivery}=await updateCandidateRemote(candidateId,{status},authToken);
+      if(liveAccount.current!==account)throw new Error('Your account changed. Sign in again.');
+      setState(prev=>({...prev,candidates:prev.candidates.map(c=>c.id===candidateId?candidate:c)}));
+      return emailDelivery??'unavailable';
+    }else{
+      setState(prev=>({...prev,candidates:prev.candidates.map(c=>c.id!==candidateId||c.status===status?c:{...c,status,events:[...(c.events?.length?c.events:[{kind:'applied' as const,at:c.appliedAt}]),{kind:'status' as const,at:new Date().toISOString(),status}]})}));
+      return 'preview' as const;
+    }
+  },[authToken]);
 
   const updateCandidateNotes = useCallback(
-    (candidateId: string, recruiterNotes: string) => {
-      setState((prev) => ({
-        ...prev,
-        candidates: prev.candidates.map((c) =>
-          c.id === candidateId ? { ...c, recruiterNotes } : c
-        ),
-      }));
-      void updateCandidateRemote(candidateId, { recruiterNotes }, authToken).catch(() => {});
-    },
-    [authToken]
+    async (candidateId: string, recruiterNotes: string) => {
+      if(authToken&&!isPreview()) {
+        const account=liveAccount.current;
+        const {candidate}=await updateCandidateRemote(candidateId,{recruiterNotes},authToken);
+        if(liveAccount.current!==account)return;
+        setState(prev=>({...prev,candidates:prev.candidates.map(c=>c.id===candidateId?candidate:c)}));
+      } else {
+        setState(prev=>({...prev,candidates:prev.candidates.map(c=>c.id===candidateId?{...c,recruiterNotes}:c)}));
+      }
+    },[authToken]
   );
 
   const saveTemplate = useCallback(
@@ -392,6 +465,30 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     },
     [authToken]
   );
+
+  // Live posting operations are server-confirmed; preview edits remain isolated.
+  const savePosting=useCallback(async (template:InterviewTemplate)=>{
+    if(!template.roleTitle.trim()||(!template.draft&&!template.questions.length))throw new Error('Enter a job title and, before publishing, at least one interview question.');
+    if(!authToken||authRole!=='recruiter')throw new Error('Recruiter account required.');
+    const account=liveAccount.current;
+    const saved=isPreview()?template:(await upsertTemplateRemote(template,authToken)).template;
+    if(liveAccount.current!==account)throw new Error('Your account changed. Sign in again.');
+    templatesRef.current=[saved,...templatesRef.current.filter(t=>t.id!==saved.id)];
+    setState(prev=>({...prev,templates:prev.templates.some(t=>t.id===saved.id)?prev.templates.map(t=>t.id===saved.id?saved:t):[saved,...prev.templates],candidates:prev.candidates.map(a=>a.roleId===saved.id?{...a,roleTitle:saved.roleTitle}:a)}));
+    return saved;
+  },[authToken,authRole]);
+
+  const removePosting=useCallback(async(templateId:string)=>{
+    if(!authToken||authRole!=='recruiter')throw new Error('Recruiter account required.');
+    const account=liveAccount.current;
+    if(isPreview()){
+      if(templatesRef.current.length<=1)throw new Error('Cannot delete the last remaining template.');
+      if(state.candidates.some(c=>c.roleId===templateId))throw new Error('Close this posting to retain its applications.');
+    }else await deleteTemplateRemote(templateId,authToken);
+    if(liveAccount.current!==account)throw new Error('Your account changed. Sign in again.');
+    templatesRef.current=templatesRef.current.filter(t=>t.id!==templateId);
+    setState(prev=>({...prev,templates:prev.templates.filter(t=>t.id!==templateId)}));
+  },[authToken,authRole,state.candidates]);
 
   const deleteTemplate = useCallback(
     (templateId: string): boolean => {
@@ -517,11 +614,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       requisitions,
       backendStatus,
       refreshFromBackend,
+      scheduleInterview,
+      applyForJob,
       ingestCandidateRecord,
       completeInterview,
       updateCandidateStatus,
       updateCandidateNotes,
       saveTemplate,
+      savePosting,
+      removePosting,
       deleteTemplate,
       updateTemplatePositions,
       updateVoiceSettings,
@@ -534,11 +635,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       requisitions,
       backendStatus,
       refreshFromBackend,
+      scheduleInterview,
+      applyForJob,
       ingestCandidateRecord,
       completeInterview,
       updateCandidateStatus,
       updateCandidateNotes,
       saveTemplate,
+      savePosting,
+      removePosting,
       deleteTemplate,
       updateTemplatePositions,
       updateVoiceSettings,

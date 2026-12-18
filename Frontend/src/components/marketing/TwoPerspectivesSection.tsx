@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import {
   GradientButton,
   SectionContainer,
   candidateVoiceStudioImg,
-  recruiterInsightsVisualImg,
+  companyHrBannerImg,
 } from '../layout/BrandPrimitives';
 
 const PERSPECTIVES = [
@@ -19,8 +18,8 @@ const PERSPECTIVES = [
     ],
     ctaLabel: 'Start hiring',
     to: '/signup?role=company',
-    image: recruiterInsightsVisualImg,
-    alt: 'Define.ai Hiring teams analytical insights visual',
+    image: companyHrBannerImg,
+    alt: 'Illustration of two recruiters discussing a candidate application',
   },
   {
     title: 'Job seekers',
@@ -34,7 +33,7 @@ const PERSPECTIVES = [
     ctaLabel: 'Find a job',
     to: '/signup?role=candidate',
     image: candidateVoiceStudioImg,
-    alt: 'Define.ai Job seekers voice and TTS studio visual',
+    alt: 'Illustration of a candidate at her laptop preparing for a voice interview',
   },
 ];
 
@@ -43,15 +42,15 @@ export function TwoPerspectivesSection() {
     <SectionContainer className="py-16 sm:py-24">
       <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7 space-y-2.5">
-          <p className="text-sm font-medium text-[#68586a]">
+          <p className="text-sm font-medium text-[#705b5d]">
             Your next step
           </p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#1b141c] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[#281a1c] sm:text-4xl lg:text-[2.75rem]">
             Two perspectives. One connected platform.
           </h2>
         </div>
         <div className="lg:col-span-5">
-          <p className="text-base leading-relaxed text-[#4c3f4e]">
+          <p className="text-base leading-relaxed text-[#514042]">
             Choose the workspace that fits your next move, whether you&apos;re
             growing a team or looking for your next role.
           </p>
@@ -66,25 +65,14 @@ export function TwoPerspectivesSection() {
           >
             <div className="p-6 sm:p-7 sm:col-span-7 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <h3 className="font-display text-2xl font-bold text-[#1b141c]">
+                <h3 className="font-display text-2xl font-bold text-[#281a1c]">
                   {item.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#4c3f4e]">
+                <p className="text-sm leading-relaxed text-[#514042]">
                   {item.description}
                 </p>
-                <ul className="space-y-2 pt-1">
-                  {item.bullets.map((b) => (
-                    <li
-                      key={b}
-                      className="flex items-center gap-2 text-sm font-medium text-[#1b141c]"
-                    >
-                      <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-[#c81e1e]"
-                        aria-hidden="true"
-                      />
-                      {b}
-                    </li>
-                  ))}
+                <ul className="perspective-points">
+                  {item.bullets.map((b) => <li key={b}>{b}</li>)}
                 </ul>
               </div>
 
@@ -92,17 +80,16 @@ export function TwoPerspectivesSection() {
                 <Link to={item.to}>
                   <GradientButton variant="primary" size="md">
                     {item.ctaLabel}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </GradientButton>
                 </Link>
               </div>
             </div>
 
-            <div className="bg-[#f7f3f7] sm:col-span-5 border-t sm:border-t-0 sm:border-l border-[#ece5eb]">
+            <div className="editorial-role-panel sm:col-span-5">
               <img
                 src={item.image}
                 alt={item.alt}
-                className="h-56 w-full object-cover sm:h-full"
+                className="editorial-art editorial-role-art"
               />
             </div>
           </div>

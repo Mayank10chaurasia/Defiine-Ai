@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -10,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"defineai-backend/internal/store"
 )
 
 const (
@@ -119,6 +122,15 @@ func LoadGitHubOAuthConfig() GitHubOAuthConfig {
 }
 
 func (s *Server) handleGitHubOAuthStart(w http.ResponseWriter, r *http.Request) {
+ s.startGitHubOAuth(w,r,"")
+}
+func(s *Server) handleGitHubLinkStart(w http.ResponseWriter,r *http.Request){
+ u,sid,ok:=s.requireAuth(w,r);if !ok{return}
+ if u.VerificationPending{writeError(w,403,"verification_required","Verify your email before connecting GitHub.");return}
+ s.startGitHubOAuth(w,r,sid)
+}
+func(s *Server) startGitHubOAuth(w http.ResponseWriter,r *http.Request,linkSession string){
+ w.Header().Set("Cache-Control","no-store")
 	if !s.githubOAuth.Enabled() {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"configured": false,
@@ -127,11 +139,12 @@ func (s *Server) handleGitHubOAuthStart(w http.ResponseWriter, r *http.Request) 
 	}
 
 	role := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("role")))
-	if role != "recruiter" {
+	if role != "recruiter" && role!="existing" {
 		role = "candidate"
 	}
 
-	state, err := s.signOAuthStateForProvider(role, "github")
+	if linkSession!=""{role="existing"}
+ state, err := s.signOAuthStateForProvider(role, "github",linkSession)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "oauth_state_failed", "Failed to initialize GitHub sign-in.")
 		return
@@ -178,6 +191,12 @@ func (s *Server) handleGitHubOAuthCallback(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+ var linkUserID string
+ if statePayload.LinkSession!=""{
+  u,sid,ok:=s.requireAuth(w,r);if !ok{return}
+  if sid!=statePayload.LinkSession||u.VerificationPending{writeError(w,403,"github_link_session_mismatch","Start GitHub linking from your current verified account.");return}
+  linkUserID=u.ID
+ }
 	cfg := s.githubOAuth.withDefaults()
 	form := url.Values{}
 	form.Set("client_id", cfg.ClientID)
@@ -245,17 +264,19 @@ func (s *Server) handleGitHubOAuthCallback(w http.ResponseWriter, r *http.Reques
 	}
 
 	var profile struct {
+ ID int64 `json:"id"`
 		Name  string `json:"name"`
 		Login string `json:"login"`
 		Email string `json:"email"`
 	}
-	if err := json.Unmarshal(userBody, &profile); err != nil {
+	if err := json.Unmarshal(userBody, &profile); err != nil || profile.ID<=0 {
 		writeError(w, http.StatusBadGateway, "github_profile_invalid", "GitHub returned an invalid user profile.")
 		return
 	}
 
-	email := strings.TrimSpace(profile.Email)
-	if email == "" {
+	// Never link an account based on an unverified public profile email.
+	email := ""
+	{
 		emailReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, cfg.UserEmailsURI, nil)
 		if err == nil {
 			emailReq.Header.Set("Authorization", "Bearer "+tokenData.AccessToken)
@@ -291,11 +312,8 @@ func (s *Server) handleGitHubOAuthCallback(w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	if email == "" && strings.TrimSpace(profile.Login) != "" {
-		email = strings.ToLower(strings.TrimSpace(profile.Login)) + "@users.noreply.github.com"
-	}
 	if email == "" {
-		writeError(w, http.StatusBadGateway, "github_profile_invalid", "GitHub profile did not include an email address or username.")
+		writeError(w, http.StatusBadGateway, "github_profile_invalid", "GitHub did not return a verified email address. Verify your GitHub email and try again.")
 		return
 	}
 
@@ -304,8 +322,22 @@ func (s *Server) handleGitHubOAuthCallback(w http.ResponseWriter, r *http.Reques
 		displayName = strings.TrimSpace(profile.Login)
 	}
 
-	token, user, err := s.store.UpsertOAuthUserWithProvider(displayName, email, statePayload.Role, "github")
+	if linkUserID!=""{
+  user,err:=s.store.LinkGitHubAccount(linkUserID,statePayload.LinkSession,email,profile.ID)
+  if err!=nil{
+   if errors.Is(err,store.ErrGitHubLinkConflict){writeError(w,409,"github_link_conflict","GitHub must have a matching verified email and must not be linked to another account.");return}
+   writeError(w,403,"github_link_failed","Unable to connect GitHub. Start again from Settings.");return
+  }
+  writeJSON(w,200,map[string]any{"user":user,"linked":true});return
+ }
+ token, user, err := s.store.UpsertOAuthUserWithProvider(displayName, email, statePayload.Role, "github",profile.ID)
 	if err != nil {
+		if errors.Is(err,store.ErrGitHubLinkConflict){writeError(w,409,"github_link_conflict","This GitHub account cannot sign in to the requested account.");return}
+  if errors.Is(err,store.ErrOAuthAccountMissing){writeError(w,404,"oauth_account_missing","No account found for this email. Create a candidate or recruiter account first.");return}
+		if errors.Is(err, store.ErrOAuthRoleMismatch) {
+			writeError(w, http.StatusConflict, "oauth_role_mismatch", "This email is registered under a different account role. Select your original role to sign in.")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "oauth_user_failed", "Failed to complete GitHub sign-in.")
 		return
 	}

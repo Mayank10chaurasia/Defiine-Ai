@@ -1,3 +1,4 @@
+import { SelectDropdown } from '../ui/SelectDropdown';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -256,10 +257,10 @@ export function TemplateBuilder({
         <div className="surface-card min-w-0 rounded-3xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-base font-bold text-[#1b141c]">
+              <h2 className="font-display text-base font-bold text-[#281a1c]">
                 Interview Templates
               </h2>
-              <p className="text-xs text-[#68586a]">
+              <p className="text-xs text-[#705b5d]">
                 Select a role track or author a new rubric
               </p>
             </div>
@@ -283,19 +284,19 @@ export function TemplateBuilder({
                   onClick={() => handleSelectExisting(tpl.id)}
                   className={`w-full min-w-0 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                     active
-                      ? 'border-[#c81e1e] bg-[#ece5eb]/75 shadow-xs'
-                      : 'border-[#bb8dc1]/30 bg-[#f7f3f7]/70 hover:bg-white hover:border-[#bb8dc1]'
+                      ? 'border-[#aa2630] bg-[#eee5e2]/75 shadow-xs'
+                      : 'border-[#c5a09b]/30 bg-[#f8f2f0]/70 hover:bg-white hover:border-[#c5a09b]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-bold text-[#1b141c] leading-snug">
+                    <span className="text-sm font-bold text-[#281a1c] leading-snug">
                       {tpl.roleTitle}
                     </span>
-                    <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#4c3f4e] border border-[#bb8dc1]/35 tabular-nums">
+                    <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#514042] border border-[#c5a09b]/35 tabular-nums">
                       {tpl.questions.length} Qs
                     </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#68586a]">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#705b5d]">
                     <span>{tpl.department}</span>
                     <span>·</span>
                     <span>{tpl.followUpDepth}</span>
@@ -309,11 +310,11 @@ export function TemplateBuilder({
             })}
 
             {isNewDraft && (
-              <div className="rounded-2xl border border-[#f03737] bg-[#eb7b5c]/20 p-3.5">
-                <span className="font-mono text-xs font-bold text-[#1b141c]">
+              <div className="rounded-2xl border border-[#ca4148] bg-[#d1876d]/20 p-3.5">
+                <span className="font-mono text-xs font-bold text-[#281a1c]">
                   Unsaved New Template Draft
                 </span>
-                <p className="mt-0.5 text-[11px] text-[#4c3f4e]">
+                <p className="mt-0.5 text-[11px] text-[#514042]">
                   {draft.roleTitle.trim() || 'Untitled Role Track'}
                 </p>
               </div>
@@ -329,18 +330,18 @@ export function TemplateBuilder({
         noValidate
       >
         <div className="surface-card min-w-0 rounded-3xl p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece5eb] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee5e2] pb-4">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#ece5eb]">
-                <Layers className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#eee5e2]">
+                <Layers className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-lg font-bold text-[#1b141c]">
+                <h3 className="font-display text-lg font-bold text-[#281a1c]">
                   {isNewDraft
                     ? 'Create Interview Template'
                     : 'Edit Interview Template'}
                 </h3>
-                <p className="text-xs text-[#68586a]">
+                <p className="text-xs text-[#705b5d]">
                   Questions and adaptive follow-up depth sync immediately to Candidate Studio
                 </p>
               </div>
@@ -349,10 +350,10 @@ export function TemplateBuilder({
             {isSavedInStore && (
               <Link
                 to={`/interview?role=${encodeURIComponent(draft.id)}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#bb8dc1]/50 bg-white px-4 py-2 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a09b]/50 bg-white px-4 py-2 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2] transition-colors"
               >
                 Test in Candidate Studio
-                <ExternalLink className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -360,10 +361,10 @@ export function TemplateBuilder({
           {errorMsg && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-2xl border border-[#c81e1e] bg-[#c81e1e]/10 px-4 py-3 text-xs font-semibold text-[#1b141c]"
+              className="flex items-start gap-2.5 rounded-2xl border border-[#aa2630] bg-[#aa2630]/10 px-4 py-3 text-xs font-semibold text-[#281a1c]"
             >
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#c81e1e]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#aa2630]"
                 aria-hidden="true"
               />
               <span>{errorMsg}</span>
@@ -373,18 +374,18 @@ export function TemplateBuilder({
           {saveSuccessMsg && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#eb7b5c] bg-[#eb7b5c]/25 px-4 py-3 text-xs font-semibold text-[#1b141c]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#d1876d] bg-[#d1876d]/25 px-4 py-3 text-xs font-semibold text-[#281a1c]"
             >
               <span className="flex items-center gap-2">
                 <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-[#c81e1e]"
+                  className="h-4 w-4 shrink-0 text-[#aa2630]"
                   aria-hidden="true"
                 />
                 {saveSuccessMsg}
               </span>
               <Link
                 to={`/interview?role=${encodeURIComponent(draft.id)}`}
-                className="inline-flex items-center gap-1 font-bold text-[#c81e1e] underline"
+                className="inline-flex items-center gap-1 font-bold text-[#aa2630] underline"
               >
                 Launch in Candidate Studio
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -397,7 +398,7 @@ export function TemplateBuilder({
             <div className="sm:col-span-2">
               <label
                 htmlFor="tpl-role-title"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
               >
                 Role Title *
               </label>
@@ -412,14 +413,14 @@ export function TemplateBuilder({
                   setSaveSuccessMsg(null);
                 }}
                 placeholder="e.g., Principal Distributed Systems Engineer (Go)"
-                className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-4 py-2.5 text-sm text-[#1b141c] placeholder:text-[#68586a] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                className="mt-1.5 w-full rounded-2xl border border-[#c5a09b]/45 bg-white px-4 py-2.5 text-sm text-[#281a1c] placeholder:text-[#705b5d] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tpl-department"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
               >
                 Department
               </label>
@@ -430,14 +431,14 @@ export function TemplateBuilder({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, department: e.target.value }))
                 }
-                className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-4 py-2.5 text-sm text-[#1b141c] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                className="mt-1.5 w-full rounded-2xl border border-[#c5a09b]/45 bg-white px-4 py-2.5 text-sm text-[#281a1c] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tpl-seniority"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
               >
                 Seniority Level
               </label>
@@ -448,14 +449,14 @@ export function TemplateBuilder({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, seniority: e.target.value }))
                 }
-                className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-4 py-2.5 text-sm text-[#1b141c] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                className="mt-1.5 w-full rounded-2xl border border-[#c5a09b]/45 bg-white px-4 py-2.5 text-sm text-[#281a1c] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tpl-location"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
               >
                 Location
               </label>
@@ -466,7 +467,7 @@ export function TemplateBuilder({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, location: e.target.value }))
                 }
-                className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-4 py-2.5 text-sm text-[#1b141c] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                className="mt-1.5 w-full rounded-2xl border border-[#c5a09b]/45 bg-white px-4 py-2.5 text-sm text-[#281a1c] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
               />
             </div>
 
@@ -474,30 +475,17 @@ export function TemplateBuilder({
               <div>
                 <label
                   htmlFor="tpl-depth"
-                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
                 >
                   Follow-Up Depth
                 </label>
-                <select
-                  id="tpl-depth"
-                  value={draft.followUpDepth}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      followUpDepth: e.target.value as FollowUpDepth,
-                    }))
-                  }
-                  className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-3 py-2.5 text-sm font-medium text-[#1b141c] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none cursor-pointer transition-colors"
-                >
-                  <option value="Standard">Standard</option>
-                  <option value="Deep Technical">Deep Technical</option>
-                </select>
+                <SelectDropdown id="tpl-depth" value={draft.followUpDepth} options={['Standard','Deep Technical'].map(v=>({value:v,label:v}))} onChange={v=>setDraft(prev=>({...prev,followUpDepth:v as FollowUpDepth}))}/>
               </div>
 
               <div>
                 <label
                   htmlFor="tpl-open-positions"
-                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4c3f4e]"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#514042]"
                 >
                   Open Seats
                 </label>
@@ -516,7 +504,7 @@ export function TemplateBuilder({
                       ),
                     }))
                   }
-                  className="mt-1.5 w-full rounded-2xl border border-[#bb8dc1]/45 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold text-[#1b141c] tabular-nums focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                  className="mt-1.5 w-full rounded-2xl border border-[#c5a09b]/45 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold text-[#281a1c] tabular-nums focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -527,10 +515,10 @@ export function TemplateBuilder({
         <div className="surface-card min-w-0 rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h4 className="font-display text-base font-bold text-[#1b141c]">
+              <h4 className="font-display text-base font-bold text-[#281a1c]">
                 Structured Questions ({draft.questions.length})
               </h4>
-              <p className="text-xs text-[#68586a]">
+              <p className="text-xs text-[#705b5d]">
                 Define competency tags, expected rubric signals, and time budgets
               </p>
             </div>
@@ -550,16 +538,16 @@ export function TemplateBuilder({
               return (
                 <div
                   key={question.id}
-                  className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-4 space-y-3"
+                  className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full bg-[#1b141c] px-3 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
+                    <span className="inline-flex items-center rounded-full bg-[#281a1c] px-3 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
                       Question {idx + 1}
                     </span>
 
                     <div className="flex flex-wrap items-center gap-2">
                       {isOnlyQuestion && (
-                        <span className="font-mono text-[11px] font-medium text-[#68586a]">
+                        <span className="font-mono text-[11px] font-medium text-[#705b5d]">
                           At least 1 question required
                         </span>
                       )}
@@ -568,7 +556,7 @@ export function TemplateBuilder({
                         disabled={isOnlyQuestion}
                         onClick={() => handleRemoveQuestion(question.id)}
                         aria-label={`Remove Question ${idx + 1}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#bb8dc1]/45 bg-white px-2.5 py-1 text-xs font-semibold text-[#4c3f4e] hover:border-[#c81e1e] hover:text-[#c81e1e] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#c5a09b]/45 bg-white px-2.5 py-1 text-xs font-semibold text-[#514042] hover:border-[#aa2630] hover:text-[#aa2630] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Remove
@@ -579,7 +567,7 @@ export function TemplateBuilder({
                   <div>
                     <label
                       htmlFor={`q-prompt-${question.id}`}
-                      className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4c3f4e]"
+                      className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#514042]"
                     >
                       AI Interviewer Prompt *
                     </label>
@@ -593,7 +581,7 @@ export function TemplateBuilder({
                         })
                       }
                       placeholder="Enter the spoken question the AI interviewer will ask…"
-                      className="mt-1 w-full rounded-xl border border-[#bb8dc1]/45 bg-white p-3 text-sm text-[#1b141c] placeholder:text-[#68586a] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                      className="mt-1 w-full rounded-xl border border-[#c5a09b]/45 bg-white p-3 text-sm text-[#281a1c] placeholder:text-[#705b5d] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -601,33 +589,17 @@ export function TemplateBuilder({
                     <div className="sm:col-span-4">
                       <label
                         htmlFor={`q-comp-${question.id}`}
-                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4c3f4e]"
+                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#514042]"
                       >
                         Competency Tag
                       </label>
-                      <select
-                        id={`q-comp-${question.id}`}
-                        value={question.competency}
-                        onChange={(e) =>
-                          handleUpdateQuestion(question.id, {
-                            competency: e.target
-                              .value as keyof CompetencyScores,
-                          })
-                        }
-                        className="mt-1 w-full rounded-xl border border-[#bb8dc1]/45 bg-white px-3 py-2 text-xs font-semibold text-[#1b141c] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none cursor-pointer transition-colors"
-                      >
-                        {COMPETENCY_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                      <SelectDropdown id={`q-comp-${question.id}`} value={question.competency} options={COMPETENCY_OPTIONS.map(opt=>({value:opt.value,label:opt.label}))} onChange={v=>handleUpdateQuestion(question.id,{competency:v as keyof CompetencyScores})}/>
                     </div>
 
                     <div className="sm:col-span-5">
                       <label
                         htmlFor={`q-signals-${question.id}`}
-                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4c3f4e]"
+                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#514042]"
                       >
                         Expected Signals (comma-separated)
                       </label>
@@ -643,14 +615,14 @@ export function TemplateBuilder({
                           })
                         }
                         placeholder="e.g., p99 latency, backpressure, load test"
-                        className="mt-1 w-full rounded-xl border border-[#bb8dc1]/45 bg-white px-3 py-2 text-xs text-[#1b141c] placeholder:text-[#68586a] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                        className="mt-1 w-full rounded-xl border border-[#c5a09b]/45 bg-white px-3 py-2 text-xs text-[#281a1c] placeholder:text-[#705b5d] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
                       />
                     </div>
 
                     <div className="sm:col-span-3">
                       <label
                         htmlFor={`q-time-${question.id}`}
-                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4c3f4e]"
+                        className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#514042]"
                       >
                         Time Limit (sec)
                       </label>
@@ -669,7 +641,7 @@ export function TemplateBuilder({
                             ),
                           })
                         }
-                        className="mt-1 w-full rounded-xl border border-[#bb8dc1]/45 bg-white px-3 py-2 font-mono text-xs font-semibold text-[#1b141c] tabular-nums focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                        className="mt-1 w-full rounded-xl border border-[#c5a09b]/45 bg-white px-3 py-2 font-mono text-xs font-semibold text-[#281a1c] tabular-nums focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -678,12 +650,12 @@ export function TemplateBuilder({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ece5eb] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eee5e2] pt-4">
             <button
               type="button"
               disabled={!isNewDraft && templates.length <= 1}
               onClick={handleDeleteCurrent}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#bb8dc1]/45 bg-white px-4 py-2 text-xs font-semibold text-[#4c3f4e] hover:border-[#c81e1e] hover:text-[#c81e1e] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a09b]/45 bg-white px-4 py-2 text-xs font-semibold text-[#514042] hover:border-[#aa2630] hover:text-[#aa2630] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               {isNewDraft ? 'Discard Draft' : 'Delete Template'}
@@ -693,10 +665,10 @@ export function TemplateBuilder({
               {isSavedInStore && (
                 <Link
                   to={`/interview?role=${encodeURIComponent(draft.id)}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#bb8dc1]/50 bg-[#f7f3f7] px-4 py-2.5 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a09b]/50 bg-[#f8f2f0] px-4 py-2.5 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2] transition-colors"
                 >
                   Test in Candidate Studio
-                  <ExternalLink className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 </Link>
               )}
               <GradientButton type="submit" variant="primary" size="md">

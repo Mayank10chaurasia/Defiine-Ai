@@ -1,0 +1,17 @@
+/* One file surface, two independent keyboard-accessible actions. */
+.resume-file-row{display:flex;align-items:stretch;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--ws-border,var(--account-line,#d5d5d5));border-radius:8px;background:var(--ws-surface,var(--account-surface,#fff));color:var(--ws-text,var(--account-text,#202020));overflow:hidden;transition:background-color .16s ease;}
+.resume-file-row[data-interactive=true]:hover,.resume-file-row[data-interactive=true]:focus-within{background:color-mix(in srgb,var(--ws-surface,var(--account-surface,#fff)) 96%,var(--ws-text,var(--account-text,#202020)) 4%);}
+.resume-file-row .resume-row-open,.resume-file-row .resume-row-download{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;margin:0;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none!important;text-decoration:none!important;transform:none!important;}
+.resume-file-row .resume-row-open{flex:1;text-align:left;min-height:76px;padding:13px 12px;white-space:normal;}
+.resume-file-row button{cursor:pointer;}
+.resume-file-row button:disabled{cursor:wait;opacity:.65;}
+.resume-file-row .resume-row-open svg,.resume-file-row .resume-row-download svg{flex:none;}
+.resume-file-row .resume-row-copy{display:grid;gap:4px;min-width:0;line-height:1.35;}
+.resume-file-row .resume-row-copy strong{font-size:14px;font-weight:650;overflow-wrap:anywhere;text-decoration:none!important;}
+.resume-file-row .resume-row-copy small{font-size:13px;font-weight:400;color:var(--ws-muted,var(--account-muted,#666));overflow-wrap:anywhere;}
+.resume-file-row .resume-row-download{flex:0 0 44px;justify-content:center;padding:10px;align-self:stretch;}
+.resume-file-row button:focus-visible{outline:2px solid currentColor!important;outline-offset:-3px;}
+.profile-editor .file-line.resume-settings-saved,.workspace-shell[data-theme=dark] .profile-editor .file-line.resume-settings-saved{display:grid;gap:12px;min-height:0;padding:0;border:0;background:transparent;}
+.profile-editor .resume-settings-saved .file-actions{margin:0;justify-content:flex-start;}
+.resume-settings-saved .resume-file-row{min-width:0;}
+@media(prefers-reduced-motion:reduce){.resume-file-row{transition:none;}}

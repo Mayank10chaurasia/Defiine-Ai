@@ -8,6 +8,7 @@ import (
 
 	"defineai-backend/internal/auth"
 	"defineai-backend/internal/models"
+	"defineai-backend/internal/profile"
 )
 
 const maxRequestBytes = 1 << 20 // 1 MiB
@@ -31,17 +32,36 @@ func (s *Server) withRecovery(next http.Handler) http.Handler {
 	})
 }
 
+func resolveCORSOrigin(configured, requestOrigin string) string {
+	trimmed := strings.TrimSpace(configured)
+	if trimmed == "" {
+		if requestOrigin != "" {
+			return requestOrigin
+		}
+		return "*"
+	}
+	var first string
+	for _, part := range strings.Split(trimmed, ",") {
+		candidate := strings.TrimSpace(part)
+		if candidate == "" {
+			continue
+		}
+		if first == "" {
+			first = candidate
+		}
+		if candidate == "*" || (requestOrigin != "" && candidate == requestOrigin) {
+			return candidate
+		}
+	}
+	if first != "" {
+		return first
+	}
+	return "*"
+}
+
 func (s *Server) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		origin := s.corsOrigin
-		if origin == "" {
-			reqOrigin := r.Header.Get("Origin")
-			if reqOrigin != "" {
-				origin = reqOrigin
-			} else {
-				origin = "*"
-			}
-		}
+		origin := resolveCORSOrigin(s.corsOrigin, strings.TrimSpace(r.Header.Get("Origin")))
 		w.Header().Set("Access-Control-Allow-Origin", origin)
 		w.Header().Set("Vary", "Origin")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
@@ -57,7 +77,20 @@ func (s *Server) withCORS(next http.Handler) http.Handler {
 func (s *Server) withMaxBody(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Body != nil {
-			r.Body = http.MaxBytesReader(w, r.Body, maxRequestBytes)
+			limit := int64(maxRequestBytes)
+			if r.Method == http.MethodPost && (r.URL.Path == "/api/workbench/ats" || r.URL.Path == "/api/workbench/extract") {
+				limit = profile.MaxResumeBytes + (128 << 10)
+			}
+			if r.Method == http.MethodPut && (r.URL.Path == "/api/profile/files/logo" || r.URL.Path == "/api/profile/files/photo" || r.URL.Path == "/api/profile/files/cover") {
+				limit = profile.MaxLogoBytes + (64 << 10)
+			}
+			if r.Method == http.MethodPut && r.URL.Path == "/api/profile/files/resume" {
+				limit = profile.MaxResumeBytes + (64 << 10)
+			}
+			if r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/recruiter/jobs/") && strings.Contains(r.URL.Path, "/images/") {
+				limit = profile.MaxJobImageBytes + (128 << 10)
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -79,6 +112,9 @@ func (s *Server) resolveAuth(r *http.Request) authContext {
 	}
 	user, ok := s.store.ValidateSession(claims)
 	if !ok {
+		return authContext{hasHeader: true, invalid: true}
+	}
+	if user.VerificationPending && r.URL.Path != "/api/auth/me" && r.URL.Path != "/api/auth/logout" && !strings.HasPrefix(r.URL.Path, "/api/auth/verification/") {
 		return authContext{hasHeader: true, invalid: true}
 	}
 	return authContext{

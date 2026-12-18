@@ -4,16 +4,14 @@ import {
   Loader2,
   Mic,
   MicOff,
-  Play,
   Send,
   Sparkles,
-  Square,
   Volume2,
 } from 'lucide-react';
 import type { ResponseMode } from '../../types/domain';
 import type { SampleAnswerChip } from '../../utils/adaptiveEngine';
 import { speakText, type SpeakHandle } from '../../utils/tts';
-import { GradientButton, WaveformVisualizer } from '../layout/BrandPrimitives';
+import { AudioPreviewButton, GradientButton, WaveformVisualizer } from '../layout/BrandPrimitives';
 
 export type ComposerStatus =
   | 'Ready'
@@ -57,7 +55,7 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
-function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
+export function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
   if (typeof window === 'undefined') return null;
   const w = window as unknown as {
     SpeechRecognition?: SpeechRecognitionConstructor;
@@ -350,26 +348,26 @@ export function CandidateTtsComposer({
 
   const badgeTone =
     status === 'Speaking via TTS'
-      ? 'bg-[#f03737]/12 text-[#c81e1e] border-[#f03737]/40'
+      ? 'bg-[#ca4148]/12 text-[#aa2630] border-[#ca4148]/40'
       : status === 'Mic Listening'
-        ? 'bg-[#eb7b5c]/30 text-[#1b141c] border-[#eb7b5c]'
+        ? 'bg-[#d1876d]/30 text-[#281a1c] border-[#d1876d]'
         : status === 'AI Evaluating'
-          ? 'bg-[#bb8dc1]/35 text-[#1b141c] border-[#bb8dc1]'
-          : 'bg-[#f7f3f7] text-[#4c3f4e] border-[#bb8dc1]/35';
+          ? 'bg-[#c5a09b]/35 text-[#281a1c] border-[#c5a09b]'
+          : 'bg-[#f8f2f0] text-[#514042] border-[#c5a09b]/35';
 
   return (
     <div className="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f7f3f7] border border-[#bb8dc1]/35 shadow-2xs">
-            <Volume2 className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f8f2f0] border border-[#c5a09b]/35 shadow-2xs">
+            <Volume2 className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="font-display text-sm sm:text-base font-bold text-[#1b141c]">
+            <h3 className="font-display text-sm sm:text-base font-bold text-[#281a1c]">
               Candidate TTS Response Composer
             </h3>
-            <p className="font-mono text-[11px] text-[#68586a] truncate">
-              Voice: <span className="font-semibold text-[#4c3f4e]">{candidateVoiceName}</span> ·{' '}
+            <p className="font-mono text-[11px] text-[#705b5d] truncate">
+              Voice: <span className="font-semibold text-[#514042]">{candidateVoiceName}</span> ·{' '}
               <span className="tabular-nums">{rate.toFixed(2)}x</span>
             </p>
           </div>
@@ -391,10 +389,10 @@ export function CandidateTtsComposer({
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             )}
             {status === 'Speaking via TTS' && (
-              <span className="h-2 w-2 rounded-full bg-[#f03737] animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#ca4148] animate-pulse" />
             )}
             {status === 'Mic Listening' && (
-              <span className="h-2 w-2 rounded-full bg-[#c81e1e] animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#aa2630] animate-pulse" />
             )}
             {status}
           </span>
@@ -403,8 +401,8 @@ export function CandidateTtsComposer({
 
       {/* Quick Sample Answer Chips */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#68586a]">
-          <Sparkles className="h-3 w-3 shrink-0 text-[#f03737]" aria-hidden="true" />
+        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#705b5d]">
+          <Sparkles className="h-3 w-3 shrink-0 text-[#ca4148]" aria-hidden="true" />
           Quick Sample Answer Chips (1-Click Populate &amp; Editable)
         </div>
         <div className="flex flex-wrap gap-2">
@@ -414,10 +412,10 @@ export function CandidateTtsComposer({
               type="button"
               disabled={isSubmitting}
               onClick={() => handleSelectChip(chip)}
-              className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#bb8dc1]/40 bg-[#f7f3f7] px-3.5 py-1.5 text-left text-xs font-semibold text-[#1b141c] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white hover:border-[#eb7b5c] hover:-translate-y-[1px] hover:shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#c5a09b]/40 bg-[#f8f2f0] px-3.5 py-1.5 text-left text-xs font-semibold text-[#281a1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white hover:border-[#d1876d] hover:-translate-y-[1px] hover:shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <span>{chip.label}</span>
-              <span className="rounded-full bg-[#eb7b5c]/25 px-2 py-0.5 font-mono text-[10px] font-bold text-[#1b141c]">
+              <span className="rounded-full bg-[#d1876d]/25 px-2 py-0.5 font-mono text-[10px] font-bold text-[#281a1c]">
                 {chip.badge}
               </span>
             </button>
@@ -437,20 +435,20 @@ export function CandidateTtsComposer({
           disabled={isSubmitting}
           onChange={(e) => handleTextChange(e.target.value)}
           placeholder="Type your response here, dictate via microphone, or tap a sample answer chip above. Define.ai will speak your response via TTS and evaluate semantic rubric signals..."
-          className="w-full rounded-2xl border border-[#bb8dc1]/45 bg-[#f7f3f7] p-4 text-sm leading-relaxed text-[#1b141c] placeholder:text-[#68586a] shadow-[inset_0_1px_2px_rgba(27,20,28,0.04)] transition-all focus:bg-white focus:border-[#c81e1e] focus:outline-none focus:ring-2 focus:ring-[#c81e1e]/80 focus:shadow-[0_12px_28px_-16px_rgba(200,30,30,0.28)] disabled:opacity-70"
+          className="w-full rounded-2xl border border-[#c5a09b]/45 bg-[#f8f2f0] p-4 text-sm leading-relaxed text-[#281a1c] placeholder:text-[#705b5d] shadow-[inset_0_1px_2px_rgba(40,26,28,0.04)] transition-all focus:bg-white focus:border-[#aa2630] focus:outline-none focus:ring-2 focus:ring-[#aa2630]/80 focus:shadow-[0_12px_28px_-16px_rgba(170,38,48,0.28)] disabled:opacity-70"
         />
 
         {(isPreviewing || isCandidateSpeakingOnSubmit) && (
-          <div className="rounded-xl border border-[#bb8dc1]/30 bg-[#f7f3f7] px-3.5 py-2.5 space-y-1.5">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+          <div className="rounded-xl border border-[#c5a09b]/30 bg-[#f8f2f0] px-3.5 py-2.5 space-y-1.5">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eee5e2]">
               <div
                 className="h-full brand-ribbon transition-all duration-100"
                 style={{ width: `${Math.round(activeProgress * 100)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium text-[#4c3f4e] tabular-nums">
+            <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium text-[#514042] tabular-nums">
               <span>Candidate TTS playback</span>
-              <span className="font-bold text-[#1b141c]">
+              <span className="font-bold text-[#281a1c]">
                 {Math.round(activeProgress * 100)}%
               </span>
             </div>
@@ -461,7 +459,7 @@ export function CandidateTtsComposer({
       {inlineError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-2xl border border-[#c81e1e]/40 bg-[#c81e1e]/8 px-3.5 py-2.5 text-xs font-semibold text-[#c81e1e]"
+          className="flex items-center gap-2 rounded-2xl border border-[#aa2630]/40 bg-[#aa2630]/8 px-3.5 py-2.5 text-xs font-semibold text-[#aa2630]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {inlineError}
@@ -471,9 +469,9 @@ export function CandidateTtsComposer({
       {micNotice && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-[#bb8dc1]/40 bg-[#f7f3f7] px-3.5 py-2.5 text-xs text-[#4c3f4e]"
+          className="flex items-center gap-2 rounded-2xl border border-[#c5a09b]/40 bg-[#f8f2f0] px-3.5 py-2.5 text-xs text-[#514042]"
         >
-          <MicOff className="h-4 w-4 shrink-0 text-[#c81e1e]" aria-hidden="true" />
+          <MicOff className="h-4 w-4 shrink-0 text-[#aa2630]" aria-hidden="true" />
           <span>{micNotice}</span>
         </div>
       )}
@@ -481,24 +479,13 @@ export function CandidateTtsComposer({
       {/* Action Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex flex-wrap items-center gap-2.5">
-          <GradientButton
-            variant="secondary"
-            size="sm"
+          <AudioPreviewButton
+            active={isPreviewing}
+            label="Preview My TTS Voice"
+            activeLabel="Stop Preview"
             disabled={isSubmitting}
             onClick={handlePreviewVoice}
-          >
-            {isPreviewing ? (
-              <>
-                <Square className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
-                Stop Preview
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
-                Preview My TTS Voice
-              </>
-            )}
-          </GradientButton>
+          />
 
           <GradientButton
             variant={isListening ? 'orchid' : 'secondary'}
@@ -513,7 +500,7 @@ export function CandidateTtsComposer({
               </>
             ) : (
               <>
-                <Mic className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+                <Mic className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 Mic Dictation
               </>
             )}
@@ -522,7 +509,7 @@ export function CandidateTtsComposer({
 
         <div className="flex items-center gap-3">
           {isAiSpeaking && (
-            <span className="text-[11px] font-medium text-[#68586a]">
+            <span className="text-[11px] font-medium text-[#705b5d]">
               AI is speaking (timer paused)
             </span>
           )}

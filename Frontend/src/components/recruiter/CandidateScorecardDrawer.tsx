@@ -1,5 +1,17 @@
+import { SelectDropdown } from '../ui/SelectDropdown';
+import { SharedProfileIdentity } from "./SharedProfileIdentity";
+import type {ApplicationEmailDelivery} from '../../api/client';
+import { fetchRecruiterCareerProfile } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { sampleCareer } from '../../data/sampleCareer';
+import { SharedCareerDetails } from '../profile/CareerSections';
+import type { AccountProfile, SharedCareerProfile } from '../../types/profile';
+import { RecordAvatar } from './RecordAvatar';
+import { SharedCandidateResume } from './SharedCandidateResume';
+import {RecruiterSessionControls} from './RecruiterSessionControls';
+import './candidate-review.css';
+import {ApplicationJourney} from '../dashboard/ApplicationJourney';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -7,10 +19,6 @@ import {
   Save,
   ShieldCheck,
   Sparkles,
-  Square,
-  ThumbsDown,
-  TrendingUp,
-  Volume2,
   X,
 } from 'lucide-react';
 import type {
@@ -22,18 +30,20 @@ import type {
 } from '../../types/domain';
 import { speakText, stopAllSpeech } from '../../utils/tts';
 import {
+  AudioPreviewButton,
   GradientButton,
-  StatusPill,
   WaveformVisualizer,
-  recruiterInsightsVisualImg,
 } from '../layout/BrandPrimitives';
 
 interface CandidateScorecardDrawerProps {
   candidate: CandidateRecord | null;
+  initialTab?: 'profile'|'history';
   voiceSettings: VoiceSettings;
   onClose: () => void;
-  onUpdateStatus: (candidateId: string, status: CandidateStatus) => void;
-  onUpdateNotes: (candidateId: string, recruiterNotes: string) => void;
+  onUpdateStatus: (candidateId: string, status: CandidateStatus) => Promise<ApplicationEmailDelivery>;
+  onUpdateNotes: (candidateId: string, recruiterNotes: string) => Promise<void>;
+  applications: CandidateRecord[];
+  onSelectApplication: (id:string) => void;
   returnFocusRef: React.RefObject<HTMLElement | null>;
 }
 
@@ -42,21 +52,21 @@ const COMPETENCY_META: Array<{
   label: string;
   barClass: string;
 }> = [
-  { key: 'technical', label: 'Technical Depth', barClass: 'bg-[#f03737]' },
+  { key: 'technical', label: 'Technical Depth', barClass: 'bg-[#ca4148]' },
   {
     key: 'communication',
     label: 'Communication Clarity',
-    barClass: 'bg-[#eb7b5c]',
+    barClass: 'bg-[#d1876d]',
   },
   {
     key: 'problemSolving',
     label: 'Problem Solving',
-    barClass: 'bg-[#bb8dc1]',
+    barClass: 'bg-[#c5a09b]',
   },
   {
     key: 'roleAlignment',
     label: 'Role Alignment',
-    barClass: 'bg-[#1b141c]',
+    barClass: 'bg-[#281a1c]',
   },
 ];
 
@@ -72,13 +82,55 @@ export function CandidateScorecardDrawer({
   onClose,
   onUpdateStatus,
   onUpdateNotes,
+  applications,
+  onSelectApplication,
   returnFocusRef,
+  initialTab='profile',
 }: CandidateScorecardDrawerProps) {
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const wasOpenRef = useRef(false);
+  const { token } = useAuth();
+  const candidateId = candidate?.id;
+  const candidateEmail = candidate?.email;
+  const [career, setCareer] = useState<{ id: string; profile?: SharedCareerProfile | null; error?: boolean }>();
+  useEffect(() => {
+    if (!candidateId || !token) { setCareer(undefined); return; }
+    if (import.meta.env.VITE_APPROVED_PREVIEW === 'true' && token === 'preview-recruiter') {
+      let profile: SharedCareerProfile | null = null;
+      if (candidateEmail === 'candidate@define.ai') {
+        try {
+          const saved = sessionStorage.getItem('defineai_preview_profile_v2:usr-demo-candidate:candidate');
+          const details = saved ? (JSON.parse(saved) as AccountProfile).candidate : undefined;
+          if (!details) profile = sampleCareer;
+          else if (details.shareCareerProfile) {
+            const { headline, about, location, experience, certifications, college, degree } = details;
+            const education=[{id:'school10',title:'Class 10',institution:details.school,result:details.grade10},{id:'school12',title:'Class 12',institution:details.higherSecondarySchool,result:details.grade12},{id:'ug',title:details.degree||'Undergraduate',institution:details.college,result:details.graduation,status:details.undergraduateStatus},...[...(details.postgraduate?[details.postgraduate]:[]),...(details.additionalDegrees??[])].filter(d=>d.status!=='not_started').map(d=>({id:d.id,title:d.name||'Degree',institution:d.institution,result:d.overall,status:d.status}))].filter(r=>r.institution||(!r.result?.hidden&&r.result?.value!=null)).map(r=>({...r,result:r.result?.hidden?undefined:r.result}));
+            profile = { headline, about, location, experience, certifications, college, degree, education,customSections:details.customSections?.filter(section=>!section.private), ...(details.shareLinks?{links:details.links,customLinks:details.customLinks}:{}) };
+          }
+        } catch { /* a broken preview record does not affect the scorecard */ }
+      }
+      setCareer({ id: candidateId, profile });
+      return;
+    }
+    const controller = new AbortController();
+    fetchRecruiterCareerProfile(token, candidateId, controller.signal)
+      .then(({ profile }) => { if (!controller.signal.aborted) setCareer({ id: candidateId, profile }); })
+      .catch(() => { if (!controller.signal.aborted) setCareer({ id: candidateId, error: true }); });
+    return () => controller.abort();
+  }, [candidateId, candidateEmail, token]);
+  const currentCareer = career?.id === candidateId ? career : undefined;
+  const dialogRef=useRef<HTMLDialogElement>(null);
+  const isOpen=Boolean(candidate);
   const isMountedRef = useRef(true);
   const playbackRunIdRef = useRef(0);
 
+  const [decisionChoice,setDecisionChoice]=useState<CandidateStatus|null>(null);
+  const [tab, setTab] = useState<'profile'|'applications'|'history'|'scorecard'|'notes'>('profile');
+  const bodyRef=useRef<HTMLDivElement>(null);
+  const [notesBusy,setNotesBusy]=useState(false);
+  const [decisionBusy,setDecisionBusy]=useState(false);
+  const [decisionError,setDecisionError]=useState('');
+  const [decisionNotice,setDecisionNotice]=useState('');
+  const decide=async(status:CandidateStatus)=>{if(!candidate||decisionBusy||candidate.status===status)return;if(['Hired','Rejected'].includes(status)&&!window.confirm('Confirm decision: '+status+'?'))return;setDecisionBusy(true);setDecisionError('');setDecisionNotice('');try{const delivery=await onUpdateStatus(candidate.id,status);setDecisionNotice(delivery==='failed'?'Decision saved. Email delivery failed.':delivery==='unavailable'?'Decision saved. Email delivery unavailable.':delivery==='sent'?'Decision saved. Email accepted by mail service.':'Decision saved.');}catch(err){setDecisionError(err instanceof Error?err.message:'Unable to save decision.');}finally{setDecisionBusy(false);}};
+  const [notesError,setNotesError]=useState('');
   const [notesDraft, setNotesDraft] = useState('');
   const [notesSavedBanner, setNotesSavedBanner] = useState(false);
 
@@ -102,6 +154,7 @@ export function CandidateScorecardDrawer({
     if (candidate) {
       setNotesDraft(candidate.recruiterNotes);
       setNotesSavedBanner(false);
+      setNotesError('');setNotesBusy(false);setDecisionError('');setDecisionNotice('');setDecisionChoice(null);setTab(initialTab);
     }
     // Stop any turn audio when switching candidate or closing drawer
     playbackRunIdRef.current += 1;
@@ -109,39 +162,14 @@ export function CandidateScorecardDrawer({
     setPlayingTurnId(null);
     setPlaybackPhase(null);
     setPlaybackProgress(0);
-  }, [candidate?.id]);
+  }, [candidate?.id,initialTab]);
 
-  // Accessible focus management & Escape key handling
-  useEffect(() => {
-    if (candidate) {
-      wasOpenRef.current = true;
-      const focusTimer = setTimeout(() => {
-        closeBtnRef.current?.focus();
-      }, 20);
-
-      const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => {
-        clearTimeout(focusTimer);
-        window.removeEventListener('keydown', handleKeyDown);
-      };
-    } else if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      stopAllSpeech();
-      setPlayingTurnId(null);
-      setPlaybackPhase(null);
-      setPlaybackProgress(0);
-      const target = returnFocusRef.current;
-      if (target && typeof target.focus === 'function') {
-        setTimeout(() => target.focus(), 10);
-      }
-    }
-  }, [candidate, onClose, returnFocusRef]);
+  // Native modal provides keyboard focus containment and restores focus on close.
+  useEffect(()=>{
+    if(!isOpen)return;
+    const node=dialogRef.current;node?.showModal();
+    return()=>{node?.close();const trigger=returnFocusRef.current;if(trigger?.isConnected)trigger.focus();};
+  },[isOpen,returnFocusRef]);
 
   const handleStopTurnAudio = () => {
     playbackRunIdRef.current += 1;
@@ -219,15 +247,15 @@ export function CandidateScorecardDrawer({
     setPlaybackProgress(0);
   };
 
-  const handleSaveNotes = () => {
-    if (!candidate) return;
-    onUpdateNotes(candidate.id, notesDraft);
-    setNotesSavedBanner(true);
-    setTimeout(() => {
-      if (isMountedRef.current) {
-        setNotesSavedBanner(false);
-      }
-    }, 2400);
+  const handleSaveNotes = async () => {
+    if (!candidate || notesBusy) return;
+    setNotesBusy(true);setNotesError('');setNotesSavedBanner(false);
+    try {
+      await onUpdateNotes(candidate.id, notesDraft);
+      if(isMountedRef.current)setNotesSavedBanner(true);
+    } catch(err) {
+      if(isMountedRef.current)setNotesError(err instanceof Error?err.message:'Unable to save notes.');
+    } finally { if(isMountedRef.current)setNotesBusy(false); }
   };
 
   const handleCloseDrawer = () => {
@@ -235,161 +263,66 @@ export function CandidateScorecardDrawer({
     onClose();
   };
 
+  const related = candidate ? applications.filter(a=>candidate.applicantId ? a.applicantId===candidate.applicantId : a.id===candidate.id || (token==='preview-recruiter' && a.email.toLowerCase()===candidate.email.toLowerCase())) : [];
+  const selectTab=(next:typeof tab)=>{handleStopTurnAudio();setTab(next);bodyRef.current?.scrollTo?.({top:0});};
+  if(!candidate)return null;
   return (
-    <AnimatePresence>
-      {candidate && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={handleCloseDrawer}
-            aria-hidden="true"
-            className="fixed inset-0 bg-[#1b141c]/45 backdrop-blur-xs"
-          />
+    <dialog ref={dialogRef} className="candidate-detail candidate-profile-modal" aria-labelledby="scorecard-drawer-title" onCancel={e=>{e.preventDefault();if(!decisionBusy&&!notesBusy)handleCloseDrawer();}} onClick={e=>{if(e.target===e.currentTarget&&!decisionBusy&&!notesBusy)handleCloseDrawer();}}>
+      <div className="candidate-profile-modal-panel">
+            <header className="candidate-profile-modal-header">
+              <div className="candidate-profile-modal-title"><div><h2 id="scorecard-drawer-title">Candidate review</h2>{tab!=='profile'&&<div className="candidate-review-compact-identity"><RecordAvatar name={candidate.name} applicationId={candidate.id}/><div><strong>{candidate.name}</strong><p>{candidate.roleTitle}</p></div><span className="candidate-plain-status" data-status={candidate.status}>{candidate.status}</span></div>}</div><button type="button" onClick={handleCloseDrawer} aria-label="Close candidate scorecard drawer" disabled={decisionBusy||notesBusy} className="profile-media-close"><X size={21}/></button></div>
+            </header>
 
-          {/* Slide-over Panel */}
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="scorecard-drawer-title"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-[#f7f3f7] shadow-2xl border-l border-[#bb8dc1]/45"
-          >
-            {/* Sticky Drawer Header */}
-            <div className="relative overflow-hidden border-b border-[#bb8dc1]/35 bg-white px-5 py-5 sm:px-6">
-              <span
-                className="brand-ribbon pointer-events-none absolute inset-x-0 top-0 h-1"
-                aria-hidden="true"
-              />
-              <div className="flex items-start justify-between gap-4 pt-0.5">
-                <div className="flex items-start gap-4 min-w-0">
-                  <img
-                    src={recruiterInsightsVisualImg}
-                    alt="Define.ai candidate rubric scorecard accent"
-                    className="hidden sm:block h-16 w-20 shrink-0 rounded-2xl object-cover border border-[#bb8dc1]/40 shadow-xs"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2
-                        id="scorecard-drawer-title"
-                        className="font-display text-xl font-bold tracking-tight text-[#1b141c] truncate"
-                      >
-                        {candidate.name}
-                      </h2>
-                      <StatusPill status={candidate.status} />
-                      {candidate.isNewSubmission && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#eb7b5c]/40 border border-[#eb7b5c] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#1b141c]">
-                          New AI Interview
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-sm font-medium text-[#4c3f4e]">
-                      {candidate.roleTitle}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#68586a]">
-                      {candidate.email}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="rounded-2xl bg-[#ece5eb]/85 px-3.5 py-2 text-center border border-[#bb8dc1]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                    <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#68586a]">
-                      OVERALL
-                    </span>
-                    <span className="font-display text-2xl font-bold leading-tight text-[#1b141c] tabular-nums">
-                      {candidate.overallScore > 0
-                        ? candidate.overallScore
-                        : '—'}
-                    </span>
-                  </div>
-                  <button
-                    ref={closeBtnRef}
-                    type="button"
-                    onClick={handleCloseDrawer}
-                    aria-label="Close candidate scorecard drawer"
-                    className="rounded-full border border-[#bb8dc1]/45 bg-white p-2 text-[#1b141c] hover:bg-[#ece5eb] transition-colors cursor-pointer"
-                  >
-                    <X className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Quick Decision Actions */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#ece5eb]">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#68586a]">
-                  Pipeline Decision
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <GradientButton
-                    size="sm"
-                    variant={
-                      candidate.status === 'Shortlisted'
-                        ? 'orchid'
-                        : 'secondary'
-                    }
-                    onClick={() =>
-                      onUpdateStatus(candidate.id, 'Shortlisted')
-                    }
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Shortlist
-                  </GradientButton>
-                  <button
-                    type="button"
-                    onClick={() => onUpdateStatus(candidate.id, 'Advanced')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border ${
-                      candidate.status === 'Advanced'
-                        ? 'bg-[#1b141c] text-white border-[#1b141c] shadow-xs'
-                        : 'bg-white text-[#1b141c] border-[#1b141c]/35 hover:bg-[#ece5eb]'
-                    }`}
-                  >
-                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                    Advance
-                  </button>
-                  <GradientButton
-                    size="sm"
-                    variant={
-                      candidate.status === 'Rejected' ? 'primary' : 'secondary'
-                    }
-                    onClick={() => onUpdateStatus(candidate.id, 'Rejected')}
-                  >
-                    <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reject
-                  </GradientButton>
-                </div>
-              </div>
-            </div>
-
+            {decisionError&&<p role="alert" className="profile-error px-5">{decisionError}</p>}
+{decisionNotice&&<p role="status" className="px-5">{decisionNotice}</p>}
+            <nav className="candidate-review-tabs" aria-label="Candidate review sections">
+              {([['profile','Profile'],['applications','Applications'],['history','Interview history'],['scorecard','Scorecard'],['notes','Recruiter notes']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>selectTab(id)}>{label}</button>)}
+            </nav>
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
-              {/* Executive Summary & Compliance Box */}
+            <div ref={bodyRef} className="candidate-review-body flex-1 min-h-0 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
+              {tab==='profile' && <>
+              <SharedProfileIdentity candidate={candidate} profile={currentCareer?.profile}/>
+              <div className="shared-profile-contact"><a href={`mailto:${candidate.email}`}>{candidate.email}</a><span>{candidate.roleTitle}</span></div>
+              {!currentCareer ? <p role="status" className="career-empty">Loading profile…</p>
+                : currentCareer.error ? <p className="career-empty">Professional profile is temporarily unavailable.</p>
+                : currentCareer.profile ? <SharedCareerDetails key={candidate.id} profile={currentCareer.profile} resume={currentCareer.profile.resume?<SharedCandidateResume key={candidate.id+':'+currentCareer.profile.resume.updatedAt} applicationId={candidate.id} file={currentCareer.profile.resume}/>:undefined}/>
+                : <p className="career-empty">No professional profile was shared for this application.</p>}
+              </>}
+              {tab==='applications' && <section className="career-review-panel"><h3>Applications with your hiring team</h3>
+                <div className="candidate-review-history">{related.map(a=><button type="button" key={a.id} aria-current={a.id===candidate.id?'true':undefined} onClick={()=>onSelectApplication(a.id)}><span><strong>{a.roleTitle}</strong><small>Applied {new Date(a.appliedAt).toLocaleDateString('en-GB',{dateStyle:'medium'})}</small></span><span className="candidate-plain-status" data-status={a.status}>{a.status}</span></button>)}</div>
+                <dl className="candidate-review-dates"><div><dt>Applied</dt><dd>{new Date(candidate.appliedAt).toLocaleDateString('en-GB',{dateStyle:'medium'})}</dd></div><div><dt>Current status</dt><dd>{candidate.status}</dd></div></dl>
+                <ApplicationJourney record={candidate}/>
+              </section>}
+              {tab==='scorecard' && <>
+              <div className="career-review-analytics">
+                <h3>Interview analytics</h3>
+                <div><span>Overall score</span><strong>{candidate.interviewedAt ? candidate.overallScore + '%' : '—'}</strong></div>
+              </div>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt>Applied</dt><dd className="font-semibold">{new Date(candidate.appliedAt).toLocaleDateString('en-GB',{dateStyle:'medium'})}</dd></div>
+                <div><dt>Interview</dt><dd className="font-semibold">{candidate.interviewedAt?new Date(candidate.interviewedAt).toLocaleDateString('en-GB',{dateStyle:'medium'}):'Not completed'}</dd></div>
+              </dl>
+              {candidate.interviewedAt ? <>
               <div className="surface-card rounded-3xl p-5 space-y-4">
                 <div>
-                  <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#68586a]">
+                  <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-[#705b5d]">
                     AI Rubric Summary
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#1b141c]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#281a1c]">
                     {candidate.summary}
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 rounded-2xl border border-[#bb8dc1]/40 bg-[#ece5eb]/65 px-4 py-3">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#c5a09b]/40 bg-[#eee5e2]/65 px-4 py-3">
                   <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#c81e1e]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#aa2630]"
                     aria-hidden="true"
                   />
-                  <div className="text-xs leading-relaxed text-[#1b141c]">
+                  <div className="text-xs leading-relaxed text-[#281a1c]">
                     <span className="font-bold">
                       Rubric-locked semantic evaluation · Zero visual/facial scoring
                     </span>
-                    <span className="block text-[#4c3f4e] mt-0.5">
+                    <span className="block text-[#514042] mt-0.5">
                       {candidate.integrityNote}
                     </span>
                   </div>
@@ -399,10 +332,10 @@ export function CandidateScorecardDrawer({
               {/* 4 Competency Breakdown Bars */}
               <div className="surface-card rounded-3xl p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-[#1b141c]">
+                  <h3 className="font-display text-sm font-bold text-[#281a1c]">
                     Competency Breakdown
                   </h3>
-                  <span className="rounded-full bg-[#f7f3f7] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#68586a] border border-[#bb8dc1]/25">
+                  <span className="rounded-full bg-[#f8f2f0] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#705b5d] border border-[#c5a09b]/25">
                     0–100 Rubric Scale
                   </span>
                 </div>
@@ -412,15 +345,15 @@ export function CandidateScorecardDrawer({
                     return (
                       <div
                         key={comp.key}
-                        className="rounded-2xl bg-[#f7f3f7] p-3.5 border border-[#bb8dc1]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+                        className="rounded-2xl bg-[#f8f2f0] p-3.5 border border-[#c5a09b]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
                       >
-                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1b141c]">
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#281a1c]">
                           <span>{comp.label}</span>
-                          <span className="font-mono text-xs font-bold tabular-nums">
+                          <span className="font-sans text-xs font-bold tabular-nums">
                             {value}/100
                           </span>
                         </div>
-                        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+                        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#eee5e2]">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${comp.barClass}`}
                             style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
@@ -435,18 +368,18 @@ export function CandidateScorecardDrawer({
               {/* Strengths & Growth Areas */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="surface-card rounded-3xl p-5">
-                  <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#1b141c]">
+                  <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#281a1c]">
                     <Sparkles
-                      className="h-4 w-4 text-[#eb7b5c]"
+                      className="h-4 w-4 text-[#d1876d]"
                       aria-hidden="true"
                     />
                     Verified Strengths
                   </h3>
-                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#4c3f4e]">
+                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#514042]">
                     {candidate.strengths.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#eb7b5c]"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1876d]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -456,18 +389,18 @@ export function CandidateScorecardDrawer({
                 </div>
 
                 <div className="surface-card rounded-3xl p-5">
-                  <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#1b141c]">
+                  <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#281a1c]">
                     <ClipboardCheck
-                      className="h-4 w-4 text-[#bb8dc1]"
+                      className="h-4 w-4 text-[#c5a09b]"
                       aria-hidden="true"
                     />
                     Probe / Growth Areas
                   </h3>
-                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#4c3f4e]">
+                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#514042]">
                     {candidate.improvements.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#bb8dc1]"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c5a09b]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -477,27 +410,36 @@ export function CandidateScorecardDrawer({
                 </div>
               </div>
 
+              </> : <p className="text-sm">Interview scores will appear after the candidate completes an interview.</p>}
+              </>}
+              {tab==='history' && <>
+              <RecruiterSessionControls key={candidate.id} applicationId={candidate.id}/>
+              <section className="career-review-panel"><h3>Interview history</h3><div className="candidate-review-history">
+                {related.filter(a=>a.interviewedAt||a.interviewSchedule).map(a=><button type="button" key={a.id} aria-current={a.id===candidate.id?'true':undefined} onClick={()=>onSelectApplication(a.id)}><span><strong>{a.roleTitle}</strong><small>{a.interviewedAt?'Completed '+new Date(a.interviewedAt).toLocaleString('en-GB'):a.interviewSchedule?'Scheduled '+new Date(a.interviewSchedule.startsAt).toLocaleString('en-GB'):'Not scheduled'}</small></span><span>{a.interviewedAt?a.overallScore+'%':a.interviewTerminatedAt?'Ended':a.status==='Rejected'?'Rejected':'Scheduled'}</span></button>)}
+                {!related.some(a=>a.interviewedAt||a.interviewSchedule)&&<p className="career-empty">No interviews have been scheduled or completed.</p>}
+              </div></section>
+              {(candidate.previousRounds||[]).map(round=><details key={round.round} className="career-review-panel"><summary className="cursor-pointer"><strong>Round {round.round} · {round.overallScore}%</strong> <span className="career-empty">{new Date(round.completedAt).toLocaleString()}</span></summary><p className="mt-3">{round.summary}</p><dl className="candidate-review-dates">{COMPETENCY_META.map(meta=><div key={meta.key}><dt>{meta.label}</dt><dd>{round.scores[meta.key]}%</dd></div>)}</dl>{round.transcript?.map((turn,i)=><article className="mt-3 border-t pt-3 space-y-2" key={turn.id}><strong>Turn {i+1} · {turn.turnScore}%</strong><p>{turn.question}</p><p>{turn.candidateAnswer}</p><AudioPreviewButton active={playingTurnId===turn.id} label="Play Turn (TTS)" activeLabel="Stop Audio" onClick={()=>handlePlayTurn(turn)}/></article>)}</details>)}
               {/* Full Q&A Transcript with TTS Replay */}
               <div className="surface-card rounded-3xl p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#1b141c]">
+                    <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#281a1c]">
                       <MessageSquare
-                        className="h-4 w-4 text-[#c81e1e]"
+                        className="h-4 w-4 text-[#aa2630]"
                         aria-hidden="true"
                       />
-                      Full Q&amp;A Transcript ({candidate.transcript.length}{' '}
+                      Round {candidate.interviewRound||1} transcript ({candidate.transcript.length}{' '}
                       {candidate.transcript.length === 1 ? 'Turn' : 'Turns'})
                     </h3>
-                    <p className="text-xs text-[#68586a]">
+                    <p className="text-xs text-[#705b5d]">
                       Replay AI interviewer question + Candidate TTS response turn-by-turn
                     </p>
                   </div>
                 </div>
 
                 {candidate.transcript.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#bb8dc1]/45 bg-[#f7f3f7] p-5 text-center">
-                    <p className="text-xs font-medium text-[#4c3f4e]">
+                  <div className="rounded-2xl border border-dashed border-[#c5a09b]/45 bg-[#f8f2f0] p-5 text-center">
+                    <p className="text-xs font-medium text-[#514042]">
                       Candidate has not completed their AI interview turns yet.
                     </p>
                   </div>
@@ -510,61 +452,40 @@ export function CandidateScorecardDrawer({
                           key={turn.id}
                           className={`rounded-2xl border p-4 transition-colors ${
                             isPlaying
-                              ? 'border-[#f03737] bg-white shadow-sm'
-                              : 'border-[#bb8dc1]/30 bg-[#f7f3f7]/75'
+                              ? 'border-[#ca4148] bg-white shadow-sm'
+                              : 'border-[#c5a09b]/30 bg-[#f8f2f0]/75'
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full bg-[#1b141c] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
+                              <span className="rounded-full bg-[#281a1c] px-2.5 py-0.5 font-sans text-[11px] font-bold text-white tabular-nums">
                                 Turn {idx + 1}
                               </span>
                               {turn.isFollowUp && (
-                                <span className="rounded-full bg-[#bb8dc1]/45 border border-[#bb8dc1] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1b141c]">
+                                <span className="rounded-full bg-[#c5a09b]/45 border border-[#c5a09b] px-2.5 py-0.5 font-sans text-[10px] font-semibold text-[#281a1c]">
                                   Adaptive Follow-Up
                                 </span>
                               )}
-                              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#4c3f4e] border border-[#bb8dc1]/30">
+                              <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[10px] font-medium text-[#514042] border border-[#c5a09b]/30">
                                 {formatModeLabel(turn.responseMode)}
                               </span>
                             </div>
 
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-[#1b141c] tabular-nums">
+                              <span className="font-sans text-xs font-bold text-[#281a1c] tabular-nums">
                                 Score {turn.turnScore}/100
                               </span>
-                              <button
-                                type="button"
+                              <AudioPreviewButton
+                                active={isPlaying}
+                                label="Play Turn (TTS)"
+                                activeLabel="Stop Audio"
                                 onClick={() => handlePlayTurn(turn)}
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                                  isPlaying
-                                    ? 'bg-[#c81e1e] text-white'
-                                    : 'bg-white text-[#1b141c] border border-[#bb8dc1]/50 hover:bg-[#ece5eb]'
-                                }`}
-                              >
-                                {isPlaying ? (
-                                  <>
-                                    <Square
-                                      className="h-3 w-3 fill-current"
-                                      aria-hidden="true"
-                                    />
-                                    Stop Audio
-                                  </>
-                                ) : (
-                                  <>
-                                    <Volume2
-                                      className="h-3.5 w-3.5 text-[#c81e1e]"
-                                      aria-hidden="true"
-                                    />
-                                    Play Turn (TTS)
-                                  </>
-                                )}
-                              </button>
+                              />
                             </div>
                           </div>
 
                           {isPlaying && (
-                            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#ece5eb]/70 px-3 py-2 border border-[#bb8dc1]/40">
+                            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#eee5e2]/70 px-3 py-2 border border-[#c5a09b]/40">
                               <div className="flex items-center gap-2.5">
                                 <WaveformVisualizer
                                   active
@@ -576,13 +497,13 @@ export function CandidateScorecardDrawer({
                                   barCount={10}
                                   className="h-5"
                                 />
-                                <span className="text-xs font-semibold text-[#1b141c]">
+                                <span className="text-xs font-semibold text-[#281a1c]">
                                   {playbackPhase === 'candidate'
                                     ? 'Speaking Candidate TTS Response…'
                                     : 'Speaking AI Interviewer Question…'}
                                 </span>
                               </div>
-                              <span className="font-mono text-xs font-bold text-[#4c3f4e] tabular-nums">
+                              <span className="font-sans text-xs font-bold text-[#514042] tabular-nums">
                                 {playbackProgress}%
                               </span>
                             </div>
@@ -590,29 +511,29 @@ export function CandidateScorecardDrawer({
 
                           <div className="mt-3 space-y-2.5">
                             <div>
-                              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#68586a]">
+                              <span className="font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-[#705b5d]">
                                 AI Interviewer
                               </span>
-                              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#1b141c]">
+                              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#281a1c]">
                                 {turn.question}
                               </p>
                             </div>
-                            <div className="rounded-xl bg-white p-3 border border-[#bb8dc1]/25">
-                              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#68586a]">
+                            <div className="rounded-xl bg-white p-3 border border-[#c5a09b]/25">
+                              <span className="font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-[#705b5d]">
                                 Candidate Response
                               </span>
-                              <p className="mt-1 text-xs leading-relaxed text-[#4c3f4e]">
+                              <p className="mt-1 text-xs leading-relaxed text-[#514042]">
                                 {turn.candidateAnswer}
                               </p>
                             </div>
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#68586a]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#705b5d]">
                               <span>
-                                <strong className="text-[#4c3f4e]">
+                                <strong className="text-[#514042]">
                                   Rubric Signals:
                                 </strong>{' '}
                                 {turn.rubricSignal}
                               </span>
-                              <span className="font-mono tabular-nums">
+                              <span className="font-sans tabular-nums">
                                 {turn.durationSeconds}s response
                               </span>
                             </div>
@@ -624,48 +545,56 @@ export function CandidateScorecardDrawer({
                 )}
               </div>
 
-              {/* Editable Recruiter Notes */}
-              <div className="surface-card rounded-3xl p-5 space-y-3">
+              </>}
+              {tab==='notes' && <div className="surface-card rounded-3xl p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="recruiter-notes-input"
-                    className="font-display text-sm font-bold text-[#1b141c]"
+                    className="font-display text-sm font-bold text-[#281a1c]"
                   >
-                    Recruiter Calibration Notes
+                    Recruiter notes
                   </label>
                   {notesSavedBanner && (
                     <span
                       role="status"
-                      className="inline-flex items-center gap-1 rounded-full bg-[#eb7b5c]/35 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1b141c]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#d1876d]/35 px-2.5 py-0.5 font-sans text-xs font-semibold text-[#281a1c]"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#c81e1e]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#aa2630]" />
                       Saved
                     </span>
                   )}
                 </div>
+                <p className="career-empty">Private to your hiring workspace. Candidates cannot see these notes.</p>
                 <textarea
                   id="recruiter-notes-input"
                   rows={3}
                   value={notesDraft}
                   onChange={(e) => setNotesDraft(e.target.value)}
                   placeholder="Add hiring manager calibration notes, interview panel scheduling context, or follow-up prompts…"
-                  className="w-full rounded-2xl border border-[#bb8dc1]/45 bg-white p-3.5 text-sm text-[#1b141c] placeholder:text-[#68586a] focus:border-[#c81e1e] focus:ring-2 focus:ring-[#c81e1e]/20 focus:outline-none transition-colors"
+                  className="w-full rounded-2xl border border-[#c5a09b]/45 bg-white p-3.5 text-sm text-[#281a1c] placeholder:text-[#705b5d] focus:border-[#aa2630] focus:ring-2 focus:ring-[#aa2630]/20 focus:outline-none transition-colors"
                 />
+                {notesError&&<p role="alert" className="profile-error">{notesError}</p>}
                 <div className="flex justify-end">
                   <GradientButton
                     size="sm"
                     variant="primary"
-                    onClick={handleSaveNotes}
+                    disabled={notesBusy}
+                    onClick={()=>void handleSaveNotes()}
                   >
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                    Save Notes
+                    {notesBusy?'Saving…':'Save Notes'}
                   </GradientButton>
                 </div>
-              </div>
+              </div>}
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+              {/* Quick Decision Actions */}
+              <div className="candidate-decision-footer">
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#705b5d]">
+                  Pipeline Decision
+                </span>
+                <div className="candidate-decision-actions"><span className="candidate-plain-status" data-status={candidate.status}>{candidate.status}</span><SelectDropdown ariaLabel="Pipeline decision" openUpward value={decisionChoice??candidate.status} disabled={decisionBusy} options={[{value:'Screening passed',label:'Pass screening'},{value:'Hired',label:'Mark hired'},{value:'Shortlisted',label:'Shortlist'},{value:'Advanced',label:'Advance'},{value:'Rejected',label:'Reject'},...(!['Screening passed','Hired','Shortlisted','Advanced','Rejected'].includes(candidate.status)?[{value:candidate.status,label:candidate.status}]:[])]} onChange={value=>setDecisionChoice(value as CandidateStatus)}/><button type="button" className="browse-apply-button" disabled={decisionBusy||!decisionChoice||decisionChoice===candidate.status} onClick={()=>{if(decisionChoice)void decide(decisionChoice)}}>{decisionBusy?'Saving…':'Update status'}</button></div>
+              </div>
+      </div>
+    </dialog>
   );
 }

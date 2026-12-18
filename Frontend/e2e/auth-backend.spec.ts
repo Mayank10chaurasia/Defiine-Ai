@@ -35,6 +35,7 @@ test.describe('Define.ai Go Backend + Auth E2E', () => {
     await page.locator('#signup-name').fill('E2E Candidate');
     await page.locator('#signup-email').fill(uniqueEmail);
     await page.locator('#signup-password').fill('DefineE2E2026!');
+    await page.locator('#signup-confirm-password').fill('DefineE2E2026!');
     await page.getByRole('button', { name: /Create account/i }).click();
 
     await expect(page).toHaveURL(/\/candidate$/);

@@ -21,16 +21,19 @@ import './index.css';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { PlatformProvider } from './context/PlatformContext';
+import { ProfileProvider } from './context/ProfileContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <AuthProvider>
+        <ProfileProvider>
         <PlatformProvider>
           <BrowserRouter>
             <App />
           </BrowserRouter>
         </PlatformProvider>
+        </ProfileProvider>
       </AuthProvider>
     </MotionConfig>
   </StrictMode>

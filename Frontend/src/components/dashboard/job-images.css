@@ -1,0 +1,114 @@
+.job-image-editor {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.job-image-editor h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.job-image-editor > p {
+  font-size: 12px;
+  color: var(--ws-muted, #666);
+}
+.job-image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.job-image-slot {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.job-image-slot > strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.job-image-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 16/10;
+  overflow: hidden;
+  background: var(--ws-subtle, #f2f2f2);
+  color: var(--ws-muted, #666);
+  border-radius: 5px;
+}
+.job-image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.job-image-frame > span {
+  font-size: 11px;
+  text-align: center;
+  padding: 6px;
+}
+.job-image-empty {
+  border: 1px dashed var(--ws-border, #ccc);
+}
+.job-image-upload {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 34px;
+}
+.job-image-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.job-image-upload:focus-within {
+  outline: 2px solid currentColor;
+}
+.job-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 20px;
+}
+.job-list-thumbnail {
+  width: 104px;
+  flex: none;
+}
+.job-browse-thumbnail {
+  width: 100%;
+  max-height: 128px;
+}
+.job-gallery-main {
+  aspect-ratio: 16/9;
+}
+.job-gallery-main img {
+  object-fit: contain;
+}
+.job-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.job-gallery-thumbs button {
+  width: 72px;
+  border: 1px solid var(--ws-border, #ddd);
+  border-radius: 5px;
+  padding: 2px;
+}
+.job-gallery-thumbs button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.job-gallery-thumbs .job-image-frame {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .job-list-thumbnail {
+    width: 72px;
+  }
+  .job-image-grid {
+    gap: 9px;
+  }
+}

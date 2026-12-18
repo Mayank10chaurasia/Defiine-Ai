@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 
@@ -55,7 +56,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, user, err := s.store.RegisterUser(req.Name, req.Email, req.Password, req.Role, req.Company)
+	if s.requireVerification && s.verificationMailer==nil {writeError(w,http.StatusServiceUnavailable,"verification_unavailable","Email verification service is not configured.");return}
+ if err:=s.store.PurgeExpiredPending();err!=nil{writeError(w,503,"storage_unavailable","Account storage is unavailable.");return}
+ token, user, err := s.store.RegisterUser(req.Name, req.Email, req.Password, req.Role, req.Company,s.requireVerification)
 	if err != nil {
 		if errors.Is(err, store.ErrEmailExists) {
 			writeError(w, http.StatusConflict, "email_exists", "An account with that email already exists.")
@@ -65,7 +68,12 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, map[string]any{
+	if user.VerificationPending {
+		if err := s.sendVerification(r.Context(), user.ID, user.Email); err != nil {
+			log.Printf("verification email delivery failed for %s: %v", user.ID, err)
+		}
+	}
+ writeJSON(w, http.StatusCreated, map[string]any{
 		"token": token,
 		"user":  user,
 	})
@@ -82,7 +90,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, user, err := s.store.LoginUser(req.Email, req.Password)
+	if err:=s.store.PurgeExpiredPending();err!=nil{writeError(w,503,"storage_unavailable","Account storage is unavailable.");return}
+ token, user, err := s.store.LoginUser(req.Email, req.Password)
 	if err != nil {
 		if errors.Is(err, store.ErrOAuthAccountGoogle) {
 			writeError(w, http.StatusConflict, "oauth_account_google", "This account was created with Google login. Please sign in using Google.")
@@ -112,6 +121,7 @@ type oauthRequest struct {
 }
 
 func (s *Server) handleOAuth(w http.ResponseWriter, r *http.Request) {
+ if s.strictAuth {writeError(w,400,"oauth_configuration_required","Use the configured OAuth provider callback.");return}
 	var req oauthRequest
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", "Request body must be valid JSON.")

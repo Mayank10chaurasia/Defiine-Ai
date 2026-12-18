@@ -23,12 +23,26 @@ export interface TranscriptTurn {
 
 export type CandidateStatus =
   | 'New'
+  | 'Screening passed'
+  | 'Hired'
   | 'AI Interviewed'
   | 'Shortlisted'
   | 'Advanced'
   | 'Rejected';
 
+export interface InterviewSchedule { startsAt: string; durationMinutes: number }
+
+export interface InterviewRoundResult {round:number;schedule?:InterviewSchedule;completedAt:string;overallScore:number;scores:CompetencyScores;summary?:string;strengths?:string[];improvements?:string[];integrityNote?:string;transcript?:TranscriptTurn[]}
+
+export interface ApplicationEvent { round?:number; kind:'applied'|'scheduled'|'rescheduled'|'completed'|'status'|'terminated'; at:string; status?:CandidateStatus; startsAt?:string }
+
 export interface CandidateRecord {
+  interviewTerminatedAt?:string;
+  interviewRound?:number;
+  previousRounds?:InterviewRoundResult[];
+  events?: ApplicationEvent[];
+  applicantId?: string;
+  hiringOwnerId?: string;
   id: string;
   name: string;
   email: string;
@@ -36,8 +50,15 @@ export interface CandidateRecord {
   roleTitle: string;
   appliedAt: string;
   interviewedAt?: string;
+  interviewSchedule?: InterviewSchedule;
   status: CandidateStatus;
   overallScore: number;
+  atsScore?: number;
+  atsDecision?: string;
+  atsMatchedSkills?: string[];
+  atsMissingSkills?: string[];
+  atsRecommendations?: string[];
+  atsScreenedAt?: string;
   scores: CompetencyScores;
   summary: string;
   strengths: string[];
@@ -58,7 +79,11 @@ export interface InterviewQuestion {
 
 export type FollowUpDepth = 'Standard' | 'Deep Technical';
 
+export interface JobImage { slot:number;id:string;name:string;contentType:string;size:number;updatedAt:string }
+
 export interface InterviewTemplate {
+  draft?:boolean;
+  images?:JobImage[];
   id: string;
   roleTitle: string;
   department: string;
@@ -77,6 +102,12 @@ export interface InterviewTemplate {
   responsibilities?: string[];
   requirements?: string[];
   applicationDeadline?: string;
+  postingStartDate?: string;
+  internshipStartDate?: string;
+  internshipDurationWeeks?: number;
+  closed?: boolean;
+  historyHidden?: boolean;
+  jobLink?: string;
   followUpDepth: FollowUpDepth;
   openPositions: number;
   questions: InterviewQuestion[];
@@ -137,11 +168,16 @@ export interface PlatformState {
 export type UserRole = 'candidate' | 'recruiter';
 
 export interface AuthUser {
+  githubConnected?:boolean;
+  googleConnected?:boolean;
   id: string;
   name: string;
   email: string;
   role: UserRole;
   company?: string;
+  authProvider?: string;
+  hasPassword?: boolean;
+  verificationPending?: boolean;
   createdAt: string;
 }
 
@@ -151,13 +187,16 @@ export interface AuthResponse {
 }
 
 export interface InterviewSession {
+  round?:number;
+  applicationId?:string;
+  readyToComplete?:boolean;
   id: string;
   userId?: string;
   candidateName: string;
   candidateEmail: string;
   roleId: string;
   roleTitle: string;
-  status: 'in_progress' | 'completed';
+  status: 'in_progress' | 'paused' | 'terminated' | 'completed';
   currentQuestionIndex: number;
   hasFollowedUpCurrent: boolean;
   activeFollowUp: { prompt: string; reason: string } | null;

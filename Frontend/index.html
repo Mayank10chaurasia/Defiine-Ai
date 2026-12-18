@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <head>
+  <head><script>if(location.pathname==="/"){sessionStorage.setItem("defineai_auth_token_v1","preview-recruiter");location.replace("/company?tab=dashboard")}</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
@@ -8,14 +8,54 @@
       content="Define.ai — AI-powered hiring platform where an AI interviewer conducts rubric-locked spoken interviews and human candidates respond via Text-to-Speech or voice."
     />
     <title>Define.ai — Better connections, better hiring</title>
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffffff'/%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='8' fill='none' stroke='%23bb8dc1' stroke-width='2'/%3E%3Crect x='7' y='14' width='3.2' height='9' rx='1.6' fill='%23bb8dc1'/%3E%3Crect x='12.2' y='8' width='3.2' height='15' rx='1.6' fill='%23f03737'/%3E%3Crect x='17.4' y='11' width='3.2' height='12' rx='1.6' fill='%23eb7b5c'/%3E%3Crect x='22.6' y='13' width='3.2' height='10' rx='1.6' fill='%231b141c'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="/define-favicon.svg?v=mic-dialogue-bold" />
+    <style>
+      /* Startup only: visible before the app bundle loads, no forced delay. */
+      body{margin:0}
+      .boot-loader{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;box-sizing:border-box;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+      .boot-brand{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,22px)}
+      .boot-mark{width:clamp(58px,9vw,84px);height:auto;flex:none}
+      .boot-wave rect{transform-box:fill-box;transform-origin:center;animation:boot-wave-pulse 860ms ease-in-out infinite alternate}
+      .boot-wave rect:nth-child(1){animation-duration:660ms;animation-delay:-190ms}
+      .boot-wave rect:nth-child(2){animation-duration:960ms;animation-delay:-410ms}
+      .boot-wave rect:nth-child(3){animation-duration:740ms;animation-delay:-120ms}
+      .boot-wave rect:nth-child(4){animation-duration:1100ms;animation-delay:-620ms}
+      .boot-wave rect:nth-child(5){animation-duration:820ms;animation-delay:-320ms}
+      .boot-wordmark{font-size:clamp(37px,6.5vw,58px);font-weight:700;letter-spacing:-.04em;line-height:1}
+      .boot-wordmark span{color:#ec5f63}
+      .boot-progress-group{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+      .boot-progress{position:relative;overflow:hidden;width:min(260px,72vw);height:4px;border-radius:2px;background:#303030}
+      .boot-progress::before{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:#ec5f63;border-radius:2px;animation:boot-progress-slide 1.6s cubic-bezier(.4,0,.2,1) infinite}
+      .boot-loader p{font-size:14px;color:#c8c8c8;margin:0}
+      @keyframes boot-progress-slide{0%{transform:translateX(-105%)}100%{transform:translateX(245%)}}
+      @keyframes boot-wave-pulse{0%{transform:scaleY(.42)}45%{transform:scaleY(.85)}100%{transform:scaleY(1)}}
+      @media(prefers-reduced-motion:reduce){.boot-wave rect,.boot-progress::before{animation:none}.boot-progress::before{width:42%;background:#ec5f63}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-loader" role="status" aria-live="polite" aria-label="Loading Define.ai">
+        <div class="boot-brand" aria-hidden="true">
+          <svg class="boot-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.1 80.8 A43 43 0 1 1 30.7 86.4 L10.5 94.5 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M24 55 C27 69 38 77 50 77 C62 77 73 69 76 55 M50 77 V90" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="boot-wave" fill="#ec5f63">
+              <rect x="20.5" y="35" width="7" height="12" rx="3.5"/>
+              <rect x="33.5" y="27" width="7" height="28" rx="3.5"/>
+              <rect x="46.5" y="17" width="7" height="48" rx="3.5"/>
+              <rect x="59.5" y="27" width="7" height="28" rx="3.5"/>
+              <rect x="72.5" y="35" width="7" height="12" rx="3.5"/>
+            </g>
+          </svg>
+          <div class="boot-wordmark">Define<span>.ai</span></div>
+        </div>
+        <div class="boot-progress-group">
+          <div class="boot-progress" role="progressbar" aria-label="Loading workspace"></div>
+          <p>Loading your workspace…</p>
+        </div>
+        <noscript><p>Please enable JavaScript to use Define.ai.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

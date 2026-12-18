@@ -2,24 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Briefcase, Eye, EyeOff, User as UserIcon, X } from 'lucide-react';
 import { ApiError } from '../api/client';
-import { AuthSplitLayout, getAuthShowcaseConfig } from '../components/auth/AuthSplitLayout';
+import { AuthSplitLayout, getAuthShowcaseConfig, authComparisonHref, type AuthComparisonOptions } from '../components/auth/AuthSplitLayout';
 import { OAuthButtons } from '../components/auth/OAuthButtons';
 import { GradientButton } from '../components/layout/BrandPrimitives';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types/domain';
 
-export function LoginPage() {
+export function LoginPage({ comparison }: { comparison?: AuthComparisonOptions } = {}) {
   const { login, loginWithOAuth, user, isAuthenticated, isAuthLoading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    if (!isAuthLoading && isAuthenticated && user) {
+    if (!comparison && !isAuthLoading && isAuthenticated && user) {
       navigate(user.role === 'recruiter' ? '/company' : '/candidate', {
         replace: true,
       });
     }
-  }, [isAuthLoading, isAuthenticated, user, navigate]);
+  }, [comparison, isAuthLoading, isAuthenticated, user, navigate]);
 
   const initialRole: UserRole =
     searchParams.get('role') === 'candidate' ? 'candidate' : 'recruiter';
@@ -29,15 +29,18 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previewNotice, setPreviewNotice] = useState('');
+  const showPreviewNotice = () => setPreviewNotice('Design comparison only. No account details were submitted.');
   const [submitting, setSubmitting] = useState(false);
   const [oauthPromptProvider, setOauthPromptProvider] = useState<'google' | 'github' | null>(null);
   const [oauthRedirecting, setOauthRedirecting] = useState(false);
 
   const isCompany = role === 'recruiter';
-  const showcase = getAuthShowcaseConfig(role);
+  const showcase = comparison?getAuthShowcaseConfig(role):{...getAuthShowcaseConfig('recruiter'),eyebrow:'Define.ai',headline:'Your next step starts here.',subheadline:'Sign in to manage your applications or hiring workspace.',highlights:[]};
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (comparison) { showPreviewNotice(); return; }
     setError(null);
 
     const trimmedEmail = email.trim();
@@ -53,7 +56,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const signedInUser = await login(trimmedEmail, password);
-      navigate(signedInUser.role === 'recruiter' ? '/company' : '/candidate');
+      navigate(signedInUser.role === 'recruiter' ? '/company' : '/candidate', { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.code === 'oauth_account_google') {
@@ -78,153 +81,123 @@ export function LoginPage() {
   };
 
   return (
-    <AuthSplitLayout {...showcase}>
-      <div className="space-y-6">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#1b141c]">
-            Welcome back
-          </h1>
-          <p className="text-sm text-[#4c3f4e]">
-            Sign in to your Define.ai workspace.
-          </p>
+    <AuthSplitLayout {...showcase} variant="login" comparison={comparison}>
+      <div className="login-form">
+        <div className="login-intro">
+          <h1>Welcome back!</h1>
+          <p>Sign in to your workspace and pick up where you left off.</p>
         </div>
 
-        {/* Role toggle: Company / HR vs Candidate */}
-        <div
-          role="radiogroup"
-          aria-label="Workspace role"
-          className="grid grid-cols-2 rounded-full border border-[#bb8dc1]/40 bg-[#f7f3f7] p-1"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={isCompany}
-            onClick={() => {
-              setRole('recruiter');
-              setError(null);
+        {comparison&&<div className="login-role-section">
+          <p className="login-label" id="login-role-label">Choose your workspace</p>
+          <div
+            role="radiogroup"
+            aria-labelledby="login-role-label"
+            className="login-roles"
+            onKeyDown={(event) => {
+              if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+                event.preventDefault();
+                const next = isCompany ? 'candidate' : 'recruiter';
+                setRole(next);
+                comparison?.onRoleChange?.(next);
+                setError(null);
+                event.currentTarget.querySelector<HTMLButtonElement>(`[data-role="${next}"]`)?.focus();
+              }
             }}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 px-3 text-xs font-semibold transition-all cursor-pointer ${
-              isCompany
-                ? 'bg-white text-[#1b141c] shadow-sm'
-                : 'text-[#68586a] hover:text-[#1b141c]'
-            }`}
           >
-            <Briefcase
-              className={`h-3.5 w-3.5 ${isCompany ? 'text-[#c81e1e]' : 'text-[#68586a]'}`}
-              aria-hidden="true"
-            />
-            Company / HR
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!isCompany}
-            onClick={() => {
-              setRole('candidate');
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 px-3 text-xs font-semibold transition-all cursor-pointer ${
-              !isCompany
-                ? 'bg-white text-[#1b141c] shadow-sm'
-                : 'text-[#68586a] hover:text-[#1b141c]'
-            }`}
-          >
-            <UserIcon
-              className={`h-3.5 w-3.5 ${!isCompany ? 'text-[#c81e1e]' : 'text-[#68586a]'}`}
-              aria-hidden="true"
-            />
-            Candidate
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="login-email"
-              className="block text-sm font-medium text-[#1b141c] mb-1.5"
+            <button
+              type="button"
+              role="radio"
+              data-role="recruiter"
+              aria-label="Company / HR"
+              aria-checked={isCompany}
+              tabIndex={isCompany ? 0 : -1}
+              onClick={() => { setRole('recruiter'); comparison?.onRoleChange?.('recruiter'); setError(null); }}
+              className="login-role-option"
             >
-              Email
-            </label>
+              <Briefcase size={23} strokeWidth={1.65} aria-hidden="true" />
+              <span><strong>Hiring team</strong><small>Find great talent</small></span>
+              <span className="login-radio" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              role="radio"
+              data-role="candidate"
+              aria-label="Candidate"
+              aria-checked={!isCompany}
+              tabIndex={!isCompany ? 0 : -1}
+              onClick={() => { setRole('candidate'); comparison?.onRoleChange?.('candidate'); setError(null); }}
+              className="login-role-option"
+            >
+              <UserIcon size={23} strokeWidth={1.65} aria-hidden="true" />
+              <span><strong>Job seeker</strong><small>Find your next role</small></span>
+              <span className="login-radio" aria-hidden="true" />
+            </button>
+          </div>
+        </div>}
+
+        <form onSubmit={handleSubmit} className="login-fields" noValidate={Boolean(comparison)}>
+          <div>
+            <label htmlFor="login-email" className="login-label">Email</label>
             <input
               id="login-email"
               type="email"
+              autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              onChange={(e) => { setEmail(e.target.value); setError(null); }}
+              placeholder="you@example.com"
               required
-              className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+              className="login-input"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="login-password"
-              className="block text-sm font-medium text-[#1b141c] mb-1.5"
-            >
-              Password
-            </label>
-            <div className="relative">
+            <label htmlFor="login-password" className="login-label">Password</label>
+            <div className="login-password-wrap">
               <input
                 id="login-password"
+                autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => { setPassword(e.target.value); setError(null); }}
                 placeholder="Enter your password"
                 minLength={8}
                 required
-                className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] pl-4 pr-11 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+                className="login-input"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#68586a] hover:text-[#1b141c] cursor-pointer"
+                aria-pressed={showPassword}
+                className="login-password-toggle"
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                )}
+                {showPassword ? <EyeOff size={21} strokeWidth={1.7} aria-hidden="true" /> : <Eye size={21} strokeWidth={1.7} aria-hidden="true" />}
               </button>
             </div>
+            <Link className="login-forgot-password" to="/forgot-password">Forgot password?</Link>
           </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-[#c81e1e]/35 bg-[#c81e1e]/8 px-4 py-2.5 text-xs font-medium text-[#c81e1e]"
-            >
-              {error}
-            </div>
-          )}
+          {error && <div role="alert" className="login-error">{error}</div>}
 
-          <GradientButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={submitting}
-            className="w-full"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </GradientButton>
+          <button type="submit" disabled={submitting} className="login-submit">
+            {submitting ? 'Signing in…' : 'Sign in'}
+          </button>
         </form>
 
-        <OAuthButtons
-          role={role}
-          onSuccess={(u) =>
-            navigate(u.role === 'recruiter' ? '/company' : '/candidate')
-          }
-          onError={(msg) => setError(msg || null)}
-        />
+        <div className="login-oauth">
+          <OAuthButtons
+            role="existing"
+            onPreview={comparison ? showPreviewNotice : undefined}
+            onSuccess={(u) => navigate(u.role === 'recruiter' ? '/company' : '/candidate', { replace: true })}
+            onError={(msg) => setError(msg || null)}
+          />
+        </div>
 
-        <p className="text-center text-sm text-[#4c3f4e]">
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/signup"
-            className="font-semibold text-[#c81e1e] hover:underline"
-          >
-            Get started
-          </Link>
+        {previewNotice && <p className="auth-review-notice" role="status">{previewNotice}</p>}
+        <p className="login-create-account">
+          New to Define.ai?{' '}
+          <Link to={comparison ? authComparisonHref('register', comparison.layout, role, comparison.size) : '/signup'}>Create an account</Link>
         </p>
       </div>
 
@@ -236,32 +209,32 @@ export function LoginPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-[#1b141c]/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#281a1c]/40 backdrop-blur-xs"
             onClick={() => setOauthPromptProvider(null)}
           />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl border border-[#e5dde7] bg-white p-6 shadow-2xl space-y-4">
+          <div className="relative z-10 w-full max-w-sm rounded-2xl border border-[#e8dcd7] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="oauth-account-popup-title"
-                  className="font-display text-lg font-bold text-[#1b141c]"
+                  className="font-display text-lg font-bold text-[#281a1c]"
                 >
                   Use {oauthPromptProvider === 'google' ? 'Google' : 'GitHub'} to sign in
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#4c3f4e]">
+                <p className="mt-1 text-xs leading-relaxed text-[#514042]">
                   This account was created using{' '}
-                  <span className="font-semibold text-[#1b141c]">
+                  <span className="font-semibold text-[#281a1c]">
                     {oauthPromptProvider === 'google' ? 'Google' : 'GitHub'}
                   </span>{' '}
-                  login, so password sign-in is disabled. Continue with{' '}
-                  {oauthPromptProvider === 'google' ? 'Google' : 'GitHub'} to open your workspace.
+                  login. Continue with{' '}
+                  {oauthPromptProvider === 'google' ? 'Google' : 'GitHub'} to open your workspace.{oauthPromptProvider === 'google' && ' Then open Settings → Security to create a password for the same account.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOauthPromptProvider(null)}
                 aria-label="Close popup"
-                className="rounded-lg p-1 text-[#68586a] hover:bg-[#f7f3f7] hover:text-[#1b141c] cursor-pointer"
+                className="rounded-lg p-1 text-[#705b5d] hover:bg-[#f8f2f0] hover:text-[#281a1c] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -271,7 +244,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setOauthPromptProvider(null)}
-                className="rounded-lg border border-[#e2dbe4] bg-white px-3.5 py-2 text-xs font-semibold text-[#4c3f4e] hover:bg-[#fafafa] cursor-pointer"
+                className="rounded-lg border border-[#e5d9d4] bg-white px-3.5 py-2 text-xs font-semibold text-[#514042] hover:bg-[#fcf9f7] cursor-pointer"
               >
                 Cancel
               </button>
@@ -283,7 +256,7 @@ export function LoginPage() {
                 onClick={async () => {
                   setOauthRedirecting(true);
                   try {
-                    const signedIn = await loginWithOAuth(oauthPromptProvider, role);
+                    const signedIn = await loginWithOAuth(oauthPromptProvider, 'existing');
                     if (signedIn) {
                       setOauthPromptProvider(null);
                       navigate(

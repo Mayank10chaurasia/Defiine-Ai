@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     server: {
+      host: true,
       proxy: {
         '/api': {
           target: apiTarget,
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
+      host: true,
       proxy: {
         '/api': {
           target: apiTarget,
