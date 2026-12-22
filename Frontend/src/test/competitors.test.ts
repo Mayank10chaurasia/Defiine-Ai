@@ -15,11 +15,10 @@ const EXPECTED_COMPETITORS = [
 ];
 
 describe('competitors data completeness & COMPETITOR_RESEARCH.md alignment', () => {
-  const reportPath = path.resolve(
-    process.cwd(),
-    '..',
-    'COMPETITOR_RESEARCH.md'
-  );
+  const localReport = path.resolve(process.cwd(), 'COMPETITOR_RESEARCH.md');
+  const reportPath = fs.existsSync(localReport)
+    ? localReport
+    : path.resolve(process.cwd(), '..', 'COMPETITOR_RESEARCH.md');
 
   it('contains Define.ai benchmark profile with Native TTS support', () => {
     expect(DEFINE_AI_PROFILE.name).toBe('Define.ai');

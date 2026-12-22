@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, LogOut, Menu, Sparkles, UserCheck, X } from 'lucide-react';
+import { ArrowLeft, LogOut, Menu, Sparkles, UserCheck, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { DefineLogo, GradientButton } from './BrandPrimitives';
 
@@ -11,11 +11,31 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Features', to: '/', hash: '#how-it-works' },
+  { label: 'Home', to: '/' },
+  { label: 'Features', to: '/features' },
   { label: 'How it works', to: '/how-it-works' },
   { label: 'About us', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
+
+export function FormNavbar() {
+  return (
+    <header className="site-header sticky top-0 z-40 w-full">
+      <nav aria-label="Form navigation" className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 min-h-[64px] px-4 py-2.5 sm:px-8 lg:min-h-[72px] lg:px-12 lg:py-3 xl:px-16">
+        <Link to="/" className="shrink-0" aria-label="Define.ai Home">
+          <DefineLogo size="md" />
+        </Link>
+        <Link
+          to="/"
+          className="form-home-link inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold transition-colors sm:px-4 sm:text-base"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+          Back to home
+        </Link>
+      </nav>
+    </header>
+  );
+}
 
 export function Navbar() {
   const location = useLocation();
@@ -51,48 +71,37 @@ export function Navbar() {
 
   const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
-    if (item.hash) {
-      if (location.pathname !== '/') {
-        navigate(`/${item.hash}`);
-        setTimeout(() => {
-          const el = document.querySelector(item.hash!);
-          el?.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
-      } else {
-        const el = document.querySelector(item.hash);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }
+    const hash = item.hash ?? '';
+    if (location.pathname === item.to && location.hash === hash) {
+      if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    navigate(item.to);
+    navigate(item.to + hash);
   };
 
-  const isActive = (item: NavItem) => {
-    if (item.hash) {
-      return location.pathname === '/' && location.hash === item.hash;
-    }
-    return location.pathname === item.to;
-  };
+  const isActive = (item: NavItem) =>
+    location.pathname === item.to && (!item.hash || location.hash === item.hash);
 
   const workspaceRoute = user?.role === 'recruiter' ? '/company' : '/candidate';
-  const workspaceLabel = 'Home';
+  const workspaceLabel = 'Dashboard';
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#bb8dc1]/30 bg-white/95 backdrop-blur-xl shadow-[0_6px_24px_-18px_rgba(27,20,28,0.18)]">
+    <header className="site-header sticky top-0 z-40 w-full">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12 xl:px-16"
+        className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 min-h-[64px] px-4 py-2.5 sm:px-8 lg:min-h-[72px] lg:px-12 lg:py-3 xl:px-16"
       >
         <Link
           to="/"
-          className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-[#c81e1e]"
+          className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-[#aa2630]"
           aria-label="Define.ai Home"
         >
-          <DefineLogo size="sm" />
+          <DefineLogo size="md" />
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden md:flex items-center gap-1 lg:gap-1.5">
+        <div className="hidden lg:flex items-center gap-1 lg:gap-1.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item);
             return (
@@ -100,13 +109,10 @@ export function Navbar() {
                 key={item.label}
                 type="button"
                 onClick={() => handleNavClick(item)}
-                className={`rounded-full px-3 lg:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#ece5eb] text-[#1b141c] font-semibold border border-[#bb8dc1]/40'
-                    : 'text-[#4c3f4e] hover:bg-[#f7f3f7] hover:text-[#1b141c] border border-transparent'
-                }`}
+                className="primary-nav-item px-3 xl:px-4 py-2.5 text-sm xl:text-base font-medium whitespace-nowrap cursor-pointer"
+                aria-current={active ? (item.hash ? 'location' : 'page') : undefined}
               >
-                {item.label}
+                <span className="primary-nav-label">{item.label}</span>
               </button>
             );
           })}
@@ -114,12 +120,12 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* Desktop Auth Actions */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             {isAuthenticated && user ? (
               <>
                 <Link
                   to={workspaceRoute}
-                  className="rounded-full bg-[#ece5eb] border border-[#bb8dc1]/40 px-3.5 py-1.5 text-xs font-semibold text-[#1b141c] hover:bg-[#f7f3f7] transition-colors whitespace-nowrap"
+                  className="rounded-[8px] bg-[#eee5e2] border border-[#c5a09b]/40 px-3.5 py-1.5 text-xs font-semibold text-[#281a1c] hover:bg-[#f8f2f0] transition-colors whitespace-nowrap"
                 >
                   Dashboard
                 </Link>
@@ -127,11 +133,11 @@ export function Navbar() {
                   type="button"
                   data-testid="auth-user-badge"
                   onClick={() => navigate(workspaceRoute)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-3 py-1.5 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c5a09b]/45 bg-[#f8f2f0] px-3 py-1.5 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2] transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <UserCheck className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+                  <UserCheck className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                   <span>{user.name.split(' ')[0]}</span>
-                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#4c3f4e] border border-[#bb8dc1]/30">
+                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#514042] border border-[#c5a09b]/30">
                     {user.role}
                   </span>
                 </button>
@@ -139,7 +145,7 @@ export function Navbar() {
                   type="button"
                   onClick={() => void logout()}
                   aria-label="Log out"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#4c3f4e] hover:bg-[#f7f3f7] hover:text-[#1b141c] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-semibold text-[#514042] hover:bg-[#f8f2f0] hover:text-[#281a1c] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   Logout
@@ -150,17 +156,16 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => navigate('/login')}
-                  className="rounded-full px-3.5 py-2 text-sm font-semibold text-[#1b141c] hover:bg-[#f7f3f7] transition-colors whitespace-nowrap cursor-pointer"
+                  className="nav-login rounded-[8px] px-4 py-2.5 min-h-11 text-sm font-semibold text-[#281a1c] hover:bg-[#f8f2f0] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Login
                 </button>
                 <GradientButton
-                  size="sm"
-                  className="whitespace-nowrap"
+                  size="md"
+                  className="nav-signup min-h-11 whitespace-nowrap"
                   onClick={() => navigate('/signup')}
                 >
                   Get Started
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </GradientButton>
               </>
             )}
@@ -170,7 +175,7 @@ export function Navbar() {
           <button
             ref={toggleBtnRef}
             type="button"
-            className="inline-flex md:hidden items-center justify-center rounded-full p-2 text-[#1b141c] hover:bg-[#ece5eb] transition-colors cursor-pointer"
+            className="nav-menu-toggle inline-flex lg:hidden items-center justify-center rounded-[8px] p-2.5 text-[#281a1c] hover:bg-[#eee5e2] transition-colors cursor-pointer"
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
@@ -183,9 +188,9 @@ export function Navbar() {
 
       {/* Mobile accessible modal drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-[#1b141c]/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#281a1c]/40 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -194,16 +199,16 @@ export function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="fixed right-3 top-3 left-3 rounded-3xl border border-[#bb8dc1]/40 bg-white p-5 shadow-2xl"
+            className="site-mobile-drawer fixed right-3 top-3 left-3 rounded-3xl border border-[#c5a09b]/40 bg-white p-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-[#ece5eb]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#eee5e2]">
               <DefineLogo size="sm" showSubtitle />
               <button
                 ref={closeBtnRef}
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="rounded-full p-2 text-[#1b141c] hover:bg-[#ece5eb] transition-colors cursor-pointer"
+                className="rounded-[8px] p-2 text-[#281a1c] hover:bg-[#eee5e2] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -217,29 +222,26 @@ export function Navbar() {
                     key={item.label}
                     type="button"
                     onClick={() => handleNavClick(item)}
-                    className={`w-full text-left rounded-2xl px-4 py-3 text-base font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#ece5eb] text-[#1b141c] font-semibold'
-                        : 'text-[#4c3f4e] hover:bg-[#f7f3f7]'
-                    }`}
+                    className="primary-nav-item w-full text-left px-4 py-3 text-base font-medium cursor-pointer"
+                    aria-current={active ? (item.hash ? 'location' : 'page') : undefined}
                   >
-                    {item.label}
+                    <span className="primary-nav-label">{item.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-[#ece5eb] flex flex-col gap-3">
+            <div className="mt-5 pt-4 border-t border-[#eee5e2] flex flex-col gap-3">
               {isAuthenticated && user ? (
                 <>
-                  <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-3.5">
+                  <div className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#1b141c]">{user.name}</span>
-                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#4c3f4e] border border-[#bb8dc1]/30">
+                      <span className="text-sm font-bold text-[#281a1c]">{user.name}</span>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#514042] border border-[#c5a09b]/30">
                         {user.role}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#4c3f4e]">{user.email}</p>
+                    <p className="mt-0.5 text-xs text-[#514042]">{user.email}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <GradientButton
@@ -266,8 +268,8 @@ export function Navbar() {
                 </>
               ) : (
                 <>
-                  <div className="flex items-center gap-2 text-xs text-[#68586a]">
-                    <Sparkles className="h-4 w-4 text-[#f03737]" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-xs text-[#705b5d]">
+                    <Sparkles className="h-4 w-4 text-[#ca4148]" aria-hidden="true" />
                     <span>AI Voice + Candidate Type-to-Speech Studio</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">

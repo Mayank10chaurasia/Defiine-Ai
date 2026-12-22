@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import {
   SectionContainer,
   aiInterviewerOrbImg,
@@ -11,27 +10,36 @@ import {
 const PLATFORM_PILLARS = [
   {
     title: 'Resume intelligence',
-    description:
-      'Review candidate skills, experience and AI-assisted analysis alongside the original application.',
+    bullets: [
+      'Review skills and experience',
+      'See AI-assisted analysis',
+      'Read the original application',
+    ],
     image: resumeIntelligenceImg,
-    alt: 'Define.ai Resume intelligence frosted glass cards visual',
-    to: '/about#platform',
+    alt: 'Illustration of a recruiter reading an application',
+    to: '/features#platform',
   },
   {
     title: 'Structured interviews',
-    description:
-      'Coordinate interviews and review transcripts and evaluations in an organized workflow.',
+    bullets: [
+      'Coordinate interviews',
+      'Review interview transcripts',
+      'Keep evaluations organized',
+    ],
     image: aiInterviewerOrbImg,
-    alt: 'Define.ai Structured AI voice interviewer orb visual',
-    to: '/about#platform',
+    alt: 'Illustrated voice assistant with a headset',
+    to: '/features#platform',
   },
   {
     title: 'Hiring workspace',
-    description:
-      'Create openings, track applicants and keep each step of recruitment visible.',
+    bullets: [
+      'Create job openings',
+      'Track applicants',
+      'Keep each hiring step visible',
+    ],
     image: hiringWorkspaceNetworkImg,
-    alt: 'Define.ai Connected hiring workspace visual',
-    to: '/about#platform',
+    alt: 'Illustration of colleagues arranging applications at a desk',
+    to: '/features#platform',
   },
 ];
 
@@ -40,15 +48,15 @@ export function PlatformOverviewSection() {
     <SectionContainer id="how-it-works" className="py-16 sm:py-24">
       <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7 space-y-2.5">
-          <p className="text-sm font-medium text-[#68586a]">
+          <p className="text-sm font-medium text-[#705b5d]">
             The platform
           </p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#1b141c] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[#281a1c] sm:text-4xl lg:text-[2.75rem]">
             A better process, by design.
           </h2>
         </div>
         <div className="lg:col-span-5">
-          <p className="text-base leading-relaxed text-[#4c3f4e]">
+          <p className="text-base leading-relaxed text-[#514042]">
             Technology should make information easier to understand. Keep the
             people and context at the center of your hiring decisions.
           </p>
@@ -63,34 +71,33 @@ export function PlatformOverviewSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, delay: idx * 0.08 }}
-            className="surface-card group flex flex-col overflow-hidden rounded-3xl transition-all duration-200 hover:-translate-y-1 hover:border-[#bb8dc1]"
+            className="surface-card group flex flex-col overflow-hidden rounded-3xl transition-all duration-200 hover:-translate-y-1 hover:border-[#c5a09b]"
           >
-            <div className="relative overflow-hidden bg-[#f7f3f7] border-b border-[#ece5eb]">
+            <div className="editorial-card-panel">
               <img
                 src={item.image}
                 alt={item.alt}
-                className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="editorial-art editorial-card-art"
               />
             </div>
 
             <div className="flex flex-1 flex-col justify-between p-6 sm:p-7 space-y-5">
               <div className="space-y-2.5">
-                <h3 className="font-display text-xl font-bold text-[#1b141c]">
+                <h3 className="font-display text-xl font-bold text-[#281a1c]">
                   {item.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#4c3f4e]">
-                  {item.description}
-                </p>
+                <ul className="perspective-points">
+                  {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                </ul>
               </div>
 
               <div>
                 <Link
                   to={item.to}
                   aria-label={`Learn more about ${item.title}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c81e1e] hover:text-[#1b141c] transition-colors"
+                  className="action-underline text-sm font-semibold text-[#aa2630] hover:text-[#281a1c] transition-colors"
                 >
                   Learn more
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

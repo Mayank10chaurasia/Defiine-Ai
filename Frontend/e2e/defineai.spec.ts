@@ -199,15 +199,24 @@ test.describe('Define.ai Full E2E & Visual Verification Suite', () => {
     ).toBeVisible();
     await page.getByRole('button', { name: /Stop AI Voice/i }).click();
 
-    // Workspace preview tabs
+    // Public overview previews are separate from the live workspaces.
     await expect(page.getByText('A better process, by design.')).toBeVisible();
     const workspace = page.locator('#workspace-preview');
-    await expect(workspace.getByText('Ananya Mehta')).toBeVisible();
-    await workspace.getByRole('button', { name: 'Jobs' }).click();
-    await expect(workspace.getByText('Open jobs')).toBeVisible();
-    await expect(workspace.getByText('Backend developer')).toBeVisible();
-    await workspace.getByRole('button', { name: 'Interviews' }).click();
-    await expect(workspace.getByText('Upcoming interviews')).toBeVisible();
+    const recruiter = workspace.getByRole('region', { name: 'Recruiter overview' });
+    await expect(recruiter.getByRole('heading', { name: 'Overview', exact: true })).toHaveCSS('color', 'rgb(25, 25, 25)');
+    await expect(recruiter.getByText('Define.ai Talent', { exact: true })).toHaveCSS('color', 'rgb(25, 25, 25)');
+    await expect(recruiter.getByText('Open roles', { exact: true })).toBeVisible();
+    await expect(recruiter.getByRole('heading', { name: 'Application pipeline' })).toBeVisible();
+    await workspace.getByRole('button', { name: 'Candidate overview' }).click();
+    const candidate = workspace.getByRole('region', { name: 'Candidate overview' });
+    await expect(candidate.getByRole('heading', { name: 'Overview', exact: true })).toHaveCSS('color', 'rgb(25, 25, 25)');
+    await expect(candidate.getByText('Maya Lin', { exact: true })).toHaveCSS('color', 'rgb(25, 25, 25)');
+    await expect(candidate.getByText('Submitted applications', { exact: true })).toBeVisible();
+    await expect(candidate.getByRole('progressbar', { name: 'Sample profile completion' })).toBeVisible();
+    await expect(candidate.getByRole('heading', { name: 'Application progress' })).toBeVisible();
+    await expect(recruiter).toHaveCount(0);
+    await workspace.getByRole('button', { name: 'Recruiter overview' }).click();
+    await expect(recruiter).toBeVisible();
 
     // FAQ Accordion interaction
     const faqButton = page.getByRole('button', {

@@ -1,0 +1,1603 @@
+.workspace-shell .candidate-detail [role="dialog"] {
+  max-width: 800px;
+  overflow: hidden;
+}
+.candidate-review-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px;
+  background: var(--ws-surface, #fff);
+  border-bottom: 1px solid var(--ws-border, #ddd);
+  flex: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.candidate-review-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.candidate-review-tabs button {
+  min-height: 48px;
+  white-space: nowrap;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 550;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0 !important;
+  color: var(--ws-muted, #555);
+}
+.candidate-review-tabs button[aria-pressed="true"] {
+  color: var(--ws-text, #222);
+  font-weight: 700;
+  border-bottom-color: #aa2630;
+}
+.candidate-review-tabs button:hover {
+  background: var(--ws-subtle, #f4f4f4);
+  color: var(--ws-text, #222);
+}
+.candidate-review-body {
+  overscroll-behavior: contain;
+}
+.candidate-review-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.candidate-review-metrics div {
+  padding: 14px;
+  border: 1px solid var(--ws-border, #ddd);
+  background: var(--ws-surface, #fff);
+  border-radius: 7px;
+  min-width: 0;
+}
+.candidate-review-metrics dt,
+.candidate-review-dates dt {
+  font-size: 12px;
+  color: var(--ws-muted, #555);
+}
+.candidate-review-metrics dd {
+  font-size: 25px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 0;
+}
+.candidate-review-history {
+  display: grid;
+  margin-top: 10px;
+}
+.candidate-review-history button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--ws-border, #ddd);
+  color: var(--ws-text, #222);
+}
+.candidate-review-history button:hover,
+.candidate-review-history button[aria-current="true"] {
+  background: var(--ws-subtle, #f4f4f4);
+}
+.candidate-review-history button span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.candidate-review-history small {
+  color: var(--ws-muted, #555);
+  font-size: 12px;
+}
+.candidate-review-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.candidate-review-dates dd {
+  font-size: 14px;
+  font-weight: 600;
+}
+.candidate-shared-resume {
+  border-top: 1px solid var(--ws-border, #ddd);
+  margin-top: 16px;
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.candidate-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.candidate-shared-resume iframe {
+  width: 100%;
+  height: min(56dvh, 580px);
+  border: 1px solid var(--ws-border, #ddd);
+  background: #fff;
+}
+.candidate-directory-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ws-text, #222);
+}
+.candidate-directory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  border-bottom: 1px solid var(--ws-border, #ddd);
+}
+.candidate-directory-tabs button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 13px 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--ws-muted, #555);
+  font-size: 13px;
+}
+.candidate-directory-tabs button[aria-pressed="true"] {
+  border-color: #aa2630;
+  color: var(--ws-text, #222);
+  font-weight: 650;
+}
+.candidate-directory-tabs small {
+  font-size: 12px;
+}
+.candidate-directory-filters {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 0 10px;
+}
+.candidate-directory-filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 130px;
+  font-size: 13px;
+}
+.candidate-directory-search {
+  flex: 1;
+  min-width: 200px !important;
+}
+.candidate-directory-search > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  min-height: 44px;
+  border: 1px solid var(--ws-border, #ddd);
+  border-radius: 7px;
+  background: var(--ws-surface, #fff);
+}
+.candidate-directory-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: inherit;
+}
+.candidate-directory-search > span:last-child:focus-within {
+  outline: 2px solid var(--ws-muted, #555);
+}
+.candidate-directory-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ws-border, #ddd);
+  padding: 10px 0;
+  font-size: 13px;
+}
+.candidate-directory-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  container-type: inline-size;
+  border: 1px solid var(--ws-border, #ddd);
+  border-radius: 10px;
+  background: var(--ws-surface, #fff);
+  padding: 14px 16px;
+  min-width: 0;
+  transition: background 0.15s;
+}
+.candidate-directory-card:hover {
+  background: var(--ws-subtle, #f4f4f4);
+}
+.candidate-directory-card .record-avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin: 0;
+}
+.candidate-directory-copy {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.candidate-directory-identity {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.candidate-directory-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.candidate-directory-copy > small,
+.candidate-directory-copy > .candidate-directory-meta {
+  margin-left: 60px;
+}
+.candidate-directory-copy h2 {
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.candidate-directory-copy p {
+  font-size: 14px;
+  color: var(--ws-muted, #666);
+  overflow-wrap: anywhere;
+}
+.candidate-directory-copy small {
+  font-size: 12px;
+  color: #aa2630;
+}
+.candidate-directory-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ws-muted, #666);
+}
+.candidate-directory-meta span {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.candidate-directory-meta [data-status="Screening passed"] {
+  color: #287853;
+}
+.candidate-directory-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: 42px;
+  background: #aa2630;
+  color: white;
+  border: 1px solid #aa2630;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.candidate-directory-view:hover {
+  background: #8c1c25;
+}
+.candidate-directory-view:focus-visible,
+.candidate-directory-tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.candidate-directory-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--ws-muted, #666);
+}
+.workspace-shell[data-theme="dark"] .candidate-directory-copy small {
+  color: #ff9699;
+}
+.workspace-shell[data-theme="dark"]
+  .candidate-directory-meta
+  [data-status="Screening passed"] {
+  color: #9ad8af;
+}
+/* V1 candidate review refinement (matching Define-Ai-V1-candidate-review-refinement.html). */
+.workspace-shell :is([data-stage], [data-status])[data-status="New"],
+.workspace-shell [data-stage="New"] {
+  --review-stage: #875000;
+}
+.workspace-shell
+  :is(
+    [data-stage="Screening passed"],
+    [data-status="Screening passed"],
+    [data-stage="Hired"],
+    [data-status="Hired"]
+  ) {
+  --review-stage: var(--ws-text, #191919);
+}
+.workspace-shell
+  :is([data-stage="AI Interviewed"], [data-status="AI Interviewed"]) {
+  --review-stage: #2359ae;
+}
+.workspace-shell :is([data-stage="Shortlisted"], [data-status="Shortlisted"]) {
+  --review-stage: #087047;
+}
+.workspace-shell :is([data-stage="Advanced"], [data-status="Advanced"]) {
+  --review-stage: #7243a2;
+}
+.workspace-shell :is([data-stage="Rejected"], [data-status="Rejected"]) {
+  --review-stage: #ae2533;
+}
+.workspace-shell[data-theme="dark"]
+  :is([data-stage="New"], [data-status="New"]) {
+  --review-stage: #ffca78;
+}
+.workspace-shell[data-theme="dark"]
+  :is([data-stage="AI Interviewed"], [data-status="AI Interviewed"]) {
+  --review-stage: #9dc5ff;
+}
+.workspace-shell[data-theme="dark"]
+  :is([data-stage="Shortlisted"], [data-status="Shortlisted"]) {
+  --review-stage: #81dfb2;
+}
+.workspace-shell[data-theme="dark"]
+  :is([data-stage="Advanced"], [data-status="Advanced"]) {
+  --review-stage: #d3afff;
+}
+.workspace-shell[data-theme="dark"]
+  :is([data-stage="Rejected"], [data-status="Rejected"]) {
+  --review-stage: #ff989f;
+}
+.workspace-shell
+  :is(
+    [data-stage="New"]:not([role="option"]),
+    [data-stage="Screening passed"]:not([role="option"]),
+    [data-stage="AI Interviewed"]:not([role="option"]),
+    [data-stage="Shortlisted"]:not([role="option"]),
+    [data-stage="Advanced"]:not([role="option"]),
+    [data-stage="Hired"]:not([role="option"]),
+    [data-stage="Rejected"]:not([role="option"]),
+    .candidate-plain-status[data-status],
+    .candidate-directory-meta [data-status]
+  ),
+.workspace-shell[data-theme="dark"]
+  :is(
+    [data-stage="New"]:not([role="option"]),
+    [data-stage="Screening passed"]:not([role="option"]),
+    [data-stage="AI Interviewed"]:not([role="option"]),
+    [data-stage="Shortlisted"]:not([role="option"]),
+    [data-stage="Advanced"]:not([role="option"]),
+    [data-stage="Hired"]:not([role="option"]),
+    [data-stage="Rejected"]:not([role="option"]),
+    .candidate-plain-status[data-status],
+    .candidate-directory-meta [data-status]
+  ),
+.workspace-shell .candidate-directory-tabs > button[data-stage],
+.workspace-shell[data-theme="dark"]
+  .candidate-directory-tabs
+  > button[data-stage],
+.workspace-shell .define-select [role="option"][data-stage]:not(:hover, :focus-visible, [aria-selected="true"]),
+.workspace-shell[data-theme="dark"]
+  .define-select
+  [role="option"][data-stage]:not(:hover, :focus-visible, [aria-selected="true"]) {
+  color: var(--review-stage, var(--ws-text)) !important;
+}
+
+/* Directory tabs: scrollable single row with neutral muted/active labels. */
+.workspace-shell .candidate-directory-tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 8px;
+}
+.workspace-shell .candidate-directory-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.workspace-shell .candidate-directory-tabs > button {
+  white-space: nowrap;
+  flex: none;
+  min-height: 48px;
+}
+.workspace-shell[data-theme]
+  .candidate-directory-list
+  .candidate-directory-tabs
+  > button[aria-pressed] {
+  --review-stage: var(--ws-muted, #666);
+  --stage: var(--ws-muted, #666);
+  color: var(--ws-muted, #666) !important;
+}
+.workspace-shell[data-theme]
+  .candidate-directory-list
+  .candidate-directory-tabs
+  > button[aria-pressed]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  --review-stage: var(--ws-text, #222);
+  --stage: var(--ws-text, #222);
+  color: var(--ws-text, #222) !important;
+}
+.workspace-shell[data-theme]
+  .candidate-directory-list
+  .candidate-directory-tabs
+  > button[aria-pressed]
+  small {
+  color: inherit !important;
+}
+
+/* Container-queried filter bar: wide Role & Sort dropdowns + compact Search. */
+.workspace-shell .candidate-directory-list {
+  container: applicant-filter-layout / inline-size;
+}
+.workspace-shell .candidate-directory-list .candidate-directory-filters {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.5fr) minmax(160px, 0.9fr) minmax(210px, 1.05fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.workspace-shell .candidate-directory-list .candidate-directory-filters > label {
+  display: grid;
+  grid-template-rows: auto minmax(44px, 1fr);
+  align-items: stretch;
+  max-width: 100%;
+  min-width: 0 !important;
+}
+.workspace-shell
+  .candidate-directory-list
+  .candidate-directory-filters
+  > .candidate-directory-search {
+  grid-area: auto;
+}
+.workspace-shell .candidate-directory-filters .define-select-trigger {
+  text-align: start;
+  height: 100%;
+  min-height: 44px;
+}
+.workspace-shell
+  .candidate-directory-filters
+  .define-select-trigger
+  .truncate {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  overflow: visible;
+}
+.workspace-shell .candidate-directory-filters .define-select-menu [role="option"] {
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: start;
+  line-height: 1.45;
+}
+.workspace-shell
+  .candidate-directory-filters
+  .define-select-menu
+  [role="option"]
+  > span {
+  min-width: 0;
+}
+.workspace-shell
+  .candidate-directory-filters
+  .define-select-menu
+  [role="option"]
+  > svg {
+  flex-shrink: 0;
+}
+@container applicant-filter-layout (max-width: 760px) {
+  .workspace-shell .candidate-directory-list .candidate-directory-filters {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+  .workspace-shell
+    .candidate-directory-list
+    .candidate-directory-filters
+    > .candidate-directory-search {
+    grid-area: 1 / 1 / auto / -1;
+  }
+}
+@container applicant-filter-layout (max-width: 500px) {
+  .workspace-shell .candidate-directory-list .candidate-directory-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Unified candidate directory cards. */
+.workspace-shell .candidate-directory-card.candidate-directory-unified {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-identity {
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.workspace-shell .candidate-directory-unified .record-avatar {
+  width: 50px;
+  height: 50px;
+  margin: 0;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-name {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-name h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ws-text, #222);
+  overflow-wrap: anywhere;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-meta .candidate-plain-status {
+  white-space: normal;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-name > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ws-muted, #666);
+  overflow-wrap: anywhere;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-role {
+  color: var(--ws-text);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--ws-muted, #666);
+}
+.workspace-shell .candidate-directory-unified .candidate-directory-meta > span {
+  position: relative;
+  white-space: nowrap;
+}
+.workspace-shell
+  .candidate-directory-unified
+  .candidate-directory-meta
+  > span:not(:last-child)::after {
+  content: "·";
+  position: absolute;
+  right: -9px;
+  color: var(--ws-muted);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.workspace-shell .candidate-directory-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  flex: none;
+}
+.workspace-shell .candidate-directory-actions button {
+  white-space: nowrap;
+  min-width: 110px;
+  min-height: 44px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.workspace-shell .candidate-directory-view {
+  color: #fff !important;
+  background: #aa2630 !important;
+  border: 1px solid #aa2630 !important;
+}
+.workspace-shell .candidate-directory-view:hover {
+  background: #8c1c25 !important;
+  border-color: #8c1c25 !important;
+}
+
+/* Candidate review modal header, footer, identity, scorecard, transcript & notes. */
+.workspace-shell .candidate-profile-modal .candidate-review-body {
+  --review-chart-fill: #b23b46;
+  --review-chart-track: #e4e4e4;
+  --review-selected-accent: #aa2630;
+  --review-positive: #17734c;
+  --review-growth: #8d5b12;
+}
+.workspace-shell[data-theme="dark"]
+  .candidate-profile-modal
+  .candidate-review-body {
+  --review-chart-fill: #e47980;
+  --review-chart-track: #3b3b3b;
+  --review-selected-accent: #f18b91;
+  --review-positive: #81dfb2;
+  --review-growth: #ffca78;
+}
+.workspace-shell
+  .candidate-profile-modal
+  .candidate-profile-modal-title
+  > .candidate-review-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.workspace-shell .candidate-review-header-actions .candidate-directory-view {
+  min-height: 44px;
+}
+.workspace-shell .candidate-review-header-actions .profile-media-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.workspace-shell
+  .candidate-profile-modal[data-review-mode="profile"]
+  .candidate-review-body {
+  padding-top: 16px;
+}
+.workspace-shell .candidate-profile-modal .candidate-review-identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+}
+.workspace-shell .candidate-profile-modal .candidate-review-identity-row .candidate-directory-view {
+  min-height: 44px;
+  flex: none;
+}
+@media (max-width: 480px) {
+  .workspace-shell .candidate-profile-modal .candidate-review-identity-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .workspace-shell .candidate-profile-modal .candidate-review-identity-row .candidate-directory-view {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+.workspace-shell .candidate-profile-modal .candidate-review-compact-identity {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin-top: 0;
+}
+.workspace-shell
+  .candidate-profile-modal
+  .candidate-review-compact-identity
+  .record-avatar {
+  flex: none;
+}
+.workspace-shell .candidate-profile-modal .candidate-review-compact-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.workspace-shell .candidate-profile-modal .candidate-review-compact-copy strong {
+  overflow-wrap: anywhere;
+}
+.workspace-shell .candidate-profile-modal .candidate-review-compact-copy p {
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: 1.4;
+}
+.workspace-shell
+  .candidate-profile-modal
+  .candidate-review-compact-copy
+  .candidate-plain-status {
+  align-self: flex-start;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.workspace-shell .candidate-decision-footer {
+  padding: 12px 20px;
+}
+.workspace-shell .candidate-decision-actions {
+  flex: 0 auto;
+  gap: 10px;
+}
+.workspace-shell .candidate-decision-actions .define-select {
+  width: 205px;
+}
+.workspace-shell
+  .candidate-decision-actions
+  .define-select
+  > .define-select-menu {
+  position: absolute;
+  top: auto;
+  bottom: 100%;
+  z-index: 80;
+  margin: 0 0 6px;
+}
+.workspace-shell .report-candidate-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.workspace-shell .report-candidate-identity .record-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+}
+.workspace-shell
+  :is(
+    .review-score-overview,
+    .review-score-summary,
+    .review-competencies,
+    .review-transcript-turn,
+    .review-score-empty
+  ) {
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  border-radius: 10px;
+  min-width: 0;
+}
+.workspace-shell .review-score-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+}
+.workspace-shell
+  :is(
+    .review-score-overview,
+    .review-score-summary,
+    .review-competencies,
+    .review-transcript
+  )
+  h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.workspace-shell .review-score-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.workspace-shell
+  :is(
+    .review-score-dates dt,
+    .review-overall-score span,
+    .review-competencies header span
+  ) {
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.workspace-shell .review-score-dates dd {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.workspace-shell .review-overall-score {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 154px;
+  padding-left: 18px;
+  border-left: 1px solid var(--ws-border);
+}
+.workspace-shell .review-overall-score strong {
+  letter-spacing: -0.04em;
+  color: var(--ws-text);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.workspace-shell .review-overall-meter {
+  width: 100%;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--review-chart-track);
+  overflow: hidden;
+}
+.workspace-shell .review-overall-meter > i {
+  display: block;
+  height: 100%;
+  background: var(--review-chart-fill);
+}
+.workspace-shell :is(.review-score-summary, .review-competencies) {
+  padding: 18px 20px;
+}
+.workspace-shell .review-score-summary > p {
+  margin-top: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.workspace-shell .review-score-integrity {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ws-border);
+  color: var(--ws-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.workspace-shell .review-score-integrity svg {
+  color: #aa2630;
+  flex: none;
+}
+.workspace-shell .review-score-integrity p {
+  margin: 3px 0 0;
+}
+.workspace-shell .review-competencies > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.workspace-shell .review-competency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 30px;
+}
+.workspace-shell .review-competency-grid .review-competency-row {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px 12px;
+  min-width: 0;
+  padding: 15px 0;
+  border-top: 1px solid var(--ws-border);
+  font-size: 13px;
+}
+.workspace-shell .review-competency-grid .review-competency-row > span {
+  font-weight: 550;
+  line-height: 1.4;
+}
+.workspace-shell .review-competency-grid .review-competency-row strong {
+  grid-area: 1 / 2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ws-text);
+}
+.workspace-shell .review-competency-row strong small {
+  color: var(--ws-muted);
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 450;
+}
+.workspace-shell .review-competency-grid .review-competency-track {
+  grid-area: 2 / 1 / auto / -1;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--review-chart-track);
+  overflow: hidden;
+}
+.workspace-shell .review-competency-grid .review-competency-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--review-chart-fill);
+}
+.workspace-shell .review-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.workspace-shell :is(.review-evidence-card, .review-notes-panel) {
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  border-radius: 9px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+.workspace-shell .review-evidence-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ws-text);
+}
+.workspace-shell .review-evidence-card[data-kind="strengths"] h3 svg {
+  color: var(--review-positive);
+}
+.workspace-shell .review-evidence-card[data-kind="growth"] h3 svg {
+  color: var(--review-growth);
+}
+.workspace-shell .review-evidence-card ul {
+  margin-top: 12px;
+  padding-left: 17px;
+  color: var(--ws-text);
+  font-size: 13px;
+  line-height: 1.6;
+  list-style: outside;
+}
+.workspace-shell .review-evidence-card li + li {
+  margin-top: 6px;
+}
+.workspace-shell .review-evidence-empty {
+  margin-top: 12px;
+  color: var(--ws-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.workspace-shell .review-score-empty {
+  padding: 18px;
+  color: var(--ws-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.workspace-shell .candidate-review-history.review-job-selector {
+  margin-top: 14px;
+  gap: 0;
+  border: 1px solid var(--ws-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.workspace-shell .review-job-selector > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--ws-border);
+  border-radius: 0 !important;
+  background: transparent;
+  color: var(--ws-text);
+  cursor: pointer;
+}
+.workspace-shell .review-job-selector > button:last-child {
+  border-bottom: 0;
+}
+.workspace-shell .review-job-selector > button:hover,
+.workspace-shell .review-job-selector > button[aria-current="true"] {
+  background: var(--ws-subtle);
+}
+.workspace-shell .review-job-selector > button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--review-selected-accent);
+}
+.workspace-shell .review-job-selector > button:focus-visible {
+  outline: 2px solid var(--review-selected-accent);
+  outline-offset: -3px;
+}
+.workspace-shell .review-job-selector > button .review-job-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ws-border);
+  border-radius: 6px;
+  background: var(--ws-surface);
+  color: var(--ws-muted);
+}
+.workspace-shell .review-job-selector > button .review-job-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-shell .review-job-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.workspace-shell .review-job-copy small {
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.workspace-shell .review-job-trailing {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font-size: 12px;
+}
+.workspace-shell .review-job-selection {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--ws-muted);
+  border-radius: 50%;
+  color: transparent;
+}
+.workspace-shell
+  .review-job-selector
+  > button[aria-current="true"]
+  .review-job-selection {
+  border-color: var(--review-selected-accent);
+  color: var(--review-selected-accent);
+}
+.workspace-shell .review-interview-result {
+  color: var(--ws-muted);
+  font-weight: 600;
+}
+.workspace-shell .review-interview-result[data-result="complete"] {
+  color: var(--review-positive);
+  font-size: 15px;
+}
+.workspace-shell .review-round-picker {
+  display: grid;
+  gap: 10px;
+}
+.workspace-shell .review-round-picker h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.workspace-shell .review-round-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.workspace-shell .review-round-picker button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ws-border);
+  border-radius: 6px;
+  color: var(--ws-text);
+  font-size: 13px;
+}
+.workspace-shell .review-round-picker button[aria-pressed="true"] {
+  border-color: var(--review-selected-accent);
+  background: var(--ws-subtle);
+  font-weight: 650;
+}
+.workspace-shell .review-round-picker button small {
+  color: var(--ws-muted);
+  font-size: 11px;
+}
+.workspace-shell .review-transcript {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.workspace-shell .review-transcript > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 2px;
+}
+.workspace-shell .review-transcript > header p {
+  margin-top: 4px;
+  color: var(--ws-muted);
+  font-size: 13px;
+}
+.workspace-shell .review-transcript-turn {
+  overflow: hidden;
+}
+.workspace-shell .review-transcript-turn[data-playing="true"] {
+  border-color: #aa2630;
+}
+.workspace-shell .review-transcript-turn > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ws-border);
+  background: var(--ws-subtle);
+}
+.workspace-shell .review-transcript-turn > header > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.workspace-shell .review-transcript-turn > header > div:first-child span {
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.workspace-shell .review-transcript-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.workspace-shell .review-transcript-actions .audio-preview-control {
+  white-space: nowrap;
+  min-height: 40px;
+}
+.workspace-shell .review-transcript-message {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  padding: 15px 16px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.workspace-shell .review-transcript-message + .review-transcript-message {
+  border-top: 1px solid var(--ws-border);
+}
+.workspace-shell .review-speaker {
+  padding-top: 2px;
+  color: var(--ws-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.workspace-shell .review-transcript-message p {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.workspace-shell .review-transcript-turn > footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--ws-border);
+  background: var(--ws-subtle);
+  color: var(--ws-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.workspace-shell .review-transcript-turn > footer > span {
+  white-space: nowrap;
+  flex: none;
+}
+.workspace-shell .review-transcript-turn > footer p {
+  overflow-wrap: anywhere;
+  margin: 3px 0 0;
+}
+.workspace-shell .review-transcript-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ws-border);
+  font-size: 12px;
+}
+.workspace-shell .review-transcript-playing strong {
+  margin-left: auto;
+}
+.workspace-shell .review-notes-title {
+  color: var(--ws-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+.workspace-shell .review-notes-panel .career-empty {
+  color: var(--ws-muted);
+}
+.workspace-shell .review-notes-input {
+  width: 100%;
+  min-height: 110px;
+  padding: 13px 15px;
+  resize: vertical;
+  border: 1px solid var(--ws-border);
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.6;
+  background: var(--ws-surface) !important;
+  color: var(--ws-text) !important;
+}
+.workspace-shell .review-notes-input::placeholder {
+  opacity: 1;
+  color: var(--ws-muted) !important;
+}
+.workspace-shell .review-notes-input:focus {
+  outline: 1px solid var(--review-selected-accent) !important;
+  outline-offset: 0;
+  border-color: var(--review-selected-accent) !important;
+}
+.workspace-shell .review-notes-saved {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--review-positive);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .workspace-shell .candidate-profile-modal .candidate-review-compact-identity {
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .workspace-shell .candidate-directory-card.candidate-directory-unified {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  .workspace-shell .candidate-directory-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-shell .candidate-directory-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+  .workspace-shell .candidate-directory-unified .candidate-directory-identity {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .workspace-shell .candidate-directory-unified .record-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .workspace-shell
+    .candidate-profile-modal
+    .candidate-profile-modal-title
+    > .candidate-review-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 115px;
+  }
+  .workspace-shell .candidate-review-header-actions .candidate-directory-view {
+    min-height: 38px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .workspace-shell .candidate-review-header-actions .profile-media-close {
+    width: 40px;
+    height: 40px;
+  }
+  .workspace-shell .candidate-decision-footer {
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  .workspace-shell .candidate-decision-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+  }
+  .workspace-shell .candidate-decision-actions .define-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .workspace-shell .review-score-overview {
+    gap: 10px;
+    padding: 14px;
+  }
+  .workspace-shell .review-overall-score {
+    min-width: 100px;
+    padding-left: 12px;
+  }
+  .workspace-shell .review-overall-score strong {
+    font-size: 32px;
+  }
+  .workspace-shell .review-score-dates {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .workspace-shell :is(.review-score-summary, .review-competencies) {
+    padding: 14px;
+  }
+  .workspace-shell .review-job-selector > button {
+    grid-template-columns: 30px minmax(0, 1fr) 19px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .workspace-shell .review-job-selector > button .review-job-icon {
+    grid-area: 1 / 1;
+    width: 30px;
+    height: 30px;
+  }
+  .workspace-shell .review-job-selector > button .review-job-copy {
+    grid-area: 1 / 2;
+  }
+  .workspace-shell .review-job-trailing {
+    display: contents;
+  }
+  .workspace-shell .review-job-trailing > .candidate-plain-status,
+  .workspace-shell .review-job-trailing > .review-interview-result {
+    grid-area: 2 / 2;
+    text-align: start;
+  }
+  .workspace-shell .review-job-selection {
+    grid-area: 1 / 3 / 3;
+  }
+  .workspace-shell .review-transcript-turn > header {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+  .workspace-shell .review-transcript-actions {
+    flex: 1;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .workspace-shell .review-transcript-message {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding: 12px;
+  }
+  .workspace-shell .review-transcript-turn > footer {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 640px) {
+  .workspace-shell .review-competency-grid,
+  .workspace-shell .review-evidence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-shell :is(.review-evidence-card, .review-notes-panel) {
+    padding: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .candidate-directory-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .candidate-directory-view {
+    justify-self: end;
+  }
+  .candidate-directory-filters label {
+    flex: 1;
+  }
+  .candidate-review-tabs {
+    padding: 0 10px;
+  }
+  .candidate-review-tabs button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .candidate-review-metrics {
+    gap: 6px;
+  }
+  .candidate-review-metrics div {
+    padding: 9px;
+  }
+  .candidate-review-metrics dd {
+    font-size: 22px;
+  }
+}
+.candidate-review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  align-items: start;
+}
+.candidate-review-layout[data-open="true"][data-full="false"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.candidate-review-list {
+  min-width: 0;
+}
+.candidate-review-layout[data-open="true"][data-full="false"]
+  .candidate-directory-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.candidate-review-layout[data-open="true"][data-full="false"]
+  .candidate-directory-view {
+  justify-self: end;
+}
+.candidate-review-layout[data-open="true"][data-full="false"]
+  .candidate-directory-actions {
+  justify-content: flex-end;
+}
+.candidate-review-in-page {
+  min-width: 0;
+}
+.candidate-review-in-page-panel {
+  background: var(--ws-surface, #fff);
+  color: var(--ws-text, #222);
+  border: 1px solid var(--ws-border, #ddd);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.candidate-review-in-page[data-presentation="inline"] {
+  position: sticky;
+  top: 12px;
+}
+.candidate-review-in-page[data-presentation="inline"]
+  .candidate-review-in-page-panel {
+  max-height: calc(100dvh - 130px);
+}
+.candidate-review-in-page-panel > div:first-child {
+  background: var(--ws-surface, #fff);
+  border-color: var(--ws-border, #ddd);
+}
+.candidate-review-in-page[data-presentation="full"] .candidate-review-body {
+  overflow: visible;
+}
+.candidate-review-in-page .candidate-review-body {
+  min-width: 0;
+}
+.candidate-directory-view:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 1000px) {
+  .candidate-review-layout[data-open="true"][data-full="false"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .candidate-review-in-page[data-presentation="inline"] {
+    position: static;
+  }
+  .candidate-review-in-page[data-presentation="inline"]
+    .candidate-review-in-page-panel {
+    max-height: none;
+  }
+}
+
+@container (max-width:360px) {
+  .candidate-directory-view {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+/* Shared profile: use the existing authorized profile and file components. */
+.career-review-panel:has(> .shared-career-details) {
+  container-type: inline-size;
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+.career-review-panel > .candidate-shared-resume {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--ws-border, #ddd);
+  border-radius: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.career-review-panel > .candidate-shared-resume h4 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.career-review-panel .candidate-resume-actions > * {
+  max-width: 100%;
+  white-space: normal;
+}
+/* Grid is scoped to the shared-profile panel. Keep normal reading order when narrow. */
+.candidate-review-body {
+  container-type: inline-size;
+  container-name: recruiter-profile;
+}
+@container recruiter-profile (min-width:740px) {
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel:has(> .shared-career-details):has(
+      .shared-career-links,
+      > .candidate-shared-resume
+    ) {
+    grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel:has(> .shared-career-details)
+    > h3 {
+    grid-column: 1/-1;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel:has(.shared-career-links, > .candidate-shared-resume)
+    > .shared-career-details {
+    display: contents;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel
+    .shared-career-main {
+    grid-column: 1;
+    grid-row: 2/4;
+    align-self: start;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel
+    .shared-career-links {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel
+    > .candidate-shared-resume {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+  .candidate-review-in-page[data-presentation="full"]
+    .career-review-panel:not(:has(.shared-career-links))
+    > .candidate-shared-resume {
+    grid-row: 2/4;
+  }
+}
+
+/* Centered, content-sized candidate review; the underlying directory stays intact. */
+.workspace-shell dialog.candidate-profile-modal{box-sizing:border-box;position:fixed;inset:0;width:min(1120px,calc(100% - 28px));height:auto;min-height:0;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--ws-border,#ddd);border-radius:12px;background:var(--ws-surface,#fff);color:var(--ws-text,#222);overflow:hidden;box-shadow:0 12px 48px #0005}
+.candidate-profile-modal::backdrop{background:rgb(0 0 0 / .65)}.candidate-profile-modal-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 30px);min-height:0;overflow:hidden}.candidate-profile-modal-header{flex:none;padding:14px 20px;border-bottom:1px solid var(--ws-modal-divider,var(--ws-border,#ddd));background:var(--ws-surface,#fff);color:var(--ws-text,#222)}.candidate-profile-modal-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.candidate-profile-modal-title h2{font-size:18px;font-weight:650}.candidate-profile-modal .candidate-review-body{overflow:auto;min-height:0;flex:1 1 auto;padding:16px 20px}.candidate-profile-modal .candidate-review-tabs{flex:none}.candidate-review-compact-identity,.shared-profile-name{display:flex;align-items:center;gap:12px;min-width:0}.candidate-review-compact-identity{margin-top:10px;flex-wrap:wrap}.candidate-review-compact-identity p,.shared-profile-name p{color:var(--ws-muted,#555);font-size:13px;overflow-wrap:anywhere}.shared-profile-identity{overflow:hidden;border:1px solid var(--ws-border,#ddd);border-radius:10px;background:var(--ws-surface,#fff)}.shared-profile-cover{width:100%;height:clamp(120px,16vw,190px);display:block;object-fit:cover;object-position:center}.shared-profile-name{padding:14px 18px;flex-wrap:wrap}.workspace-shell .candidate-profile-modal .shared-profile-name .record-avatar{width:76px;height:76px;flex:none;margin:0}.shared-profile-name>div{flex:1;min-width:0}.shared-profile-name h2{font-size:24px;font-weight:650;overflow-wrap:anywhere}.shared-profile-contact{display:flex;gap:12px;flex-wrap:wrap;color:var(--ws-muted,#555);font-size:13px;overflow-wrap:anywhere}.shared-profile-contact a:hover{text-decoration:underline}.candidate-plain-status{font-size:13px;color:var(--ws-muted,#555);font-weight:550;white-space:normal}.candidate-plain-status[data-status="Screening passed"],.candidate-plain-status[data-status="Shortlisted"],.candidate-plain-status[data-status="Advanced"],.candidate-plain-status[data-status="Hired"]{color:#287853}.candidate-plain-status[data-status="Rejected"]{color:#aa2630}.workspace-shell[data-theme=dark] .candidate-plain-status[data-status="Screening passed"],.workspace-shell[data-theme=dark] .candidate-plain-status[data-status="Shortlisted"],.workspace-shell[data-theme=dark] .candidate-plain-status[data-status="Advanced"],.workspace-shell[data-theme=dark] .candidate-plain-status[data-status="Hired"]{color:#9ad8af}.workspace-shell[data-theme=dark] .candidate-plain-status[data-status="Rejected"]{color:#ff9699}.shared-profile-tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:14px;scrollbar-width:none;-ms-overflow-style:none}.shared-profile-tabs::-webkit-scrollbar{display:none;width:0;height:0}.shared-profile-tabs button{white-space:nowrap;padding:5px 0}.shared-profile-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;min-width:0}.shared-profile-columns[data-aside=true]{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.shared-career-aside{display:grid;gap:12px;min-width:0}.shared-career-aside>section{border:1px solid var(--ws-border,#ddd);border-radius:9px;padding:12px;min-width:0;margin:0;overflow-wrap:anywhere}.shared-career-details h4:has(svg){display:flex;gap:7px;align-items:center}.shared-education-rows article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 8px;border-bottom:1px solid var(--ws-border,#ddd);min-width:0}.shared-education-rows article:last-child{border-bottom:0}.shared-education-rows h5{font-weight:600;font-size:14px}.shared-education-rows article p{font-size:13px;color:var(--ws-muted,#555)}.shared-education-rows article:hover{background:var(--ws-subtle,#f5f5f5)}.shared-education-rows article>span{flex:none}.shared-career-aside .candidate-resume-actions>*{max-width:100%;white-space:normal}.candidate-profile-modal .candidate-review-metrics{margin-bottom:6px}.candidate-profile-modal .candidate-review-body>.career-empty{padding:10px 0}.candidate-profile-modal .shared-career-main>.candidate-shared-resume{border-top:0}.candidate-profile-modal .candidate-shared-resume iframe{height:min(45dvh,480px)}
+@container recruiter-profile (max-width:720px){.shared-profile-columns[data-aside=true]{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.candidate-profile-modal-header{padding:10px 12px}.candidate-profile-modal .candidate-review-body{padding:12px}.candidate-profile-modal-header .mt-4{margin-top:8px}.candidate-profile-modal .shared-profile-name{padding:10px}.shared-profile-name h2{font-size:20px}.workspace-shell .candidate-profile-modal .shared-profile-name .record-avatar{width:52px;height:52px}.shared-profile-name .candidate-plain-status{width:100%}.candidate-review-metrics dt{overflow-wrap:anywhere}.shared-education-rows article{flex-wrap:wrap}}
+
+/* Consistent modal actions, active state and visible shared links. */
+.workspace-shell dialog.candidate-profile-modal[open] { height: fit-content; }
+@media (max-width: 850px) {
+  .workspace-shell dialog.candidate-profile-modal[open] {
+    --review-top: max(12px, env(safe-area-inset-top));
+    --review-bottom: max(12px, env(safe-area-inset-bottom));
+    inset: var(--review-top) 0 var(--review-bottom);
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - var(--review-top) - var(--review-bottom));
+  }
+  .candidate-profile-modal .candidate-profile-modal-panel {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)) - 2px);
+    min-height: 0;
+  }
+  .workspace-shell .candidate-profile-modal .candidate-review-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+  .workspace-shell .candidate-profile-modal .candidate-decision-footer {
+    flex-direction: column;
+    align-items: stretch;
+    flex: none;
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  .workspace-shell .candidate-profile-modal .candidate-decision-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    gap: 8px;
+  }
+  .workspace-shell .candidate-profile-modal .candidate-decision-actions .define-select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-height: 420px) {
+  .workspace-shell .candidate-profile-modal .candidate-profile-modal-panel { overflow-y: auto; }
+  .workspace-shell .candidate-profile-modal .candidate-review-body { flex: none; overflow: visible; }
+}
+@media (max-width: 340px) {
+  .workspace-shell .candidate-profile-modal .candidate-decision-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.candidate-decision-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:100%}
+.workspace-shell .candidate-decision-button{min-height:44px;padding:10px 12px;white-space:nowrap;border:1px solid var(--ws-border,#ddd);border-radius:7px;color:var(--ws-text,#222);background:var(--ws-subtle,#eee);font-size:13px;font-weight:600;cursor:pointer}
+.workspace-shell .candidate-decision-button:hover{border-color:#aa2630}.workspace-shell .candidate-decision-button[aria-pressed=true]{background:#aa2630;border-color:#aa2630;color:#fff}.candidate-decision-button:disabled{opacity:.5;cursor:not-allowed}
+.workspace-shell .candidate-profile-modal .candidate-review-tabs button,.workspace-shell .candidate-profile-modal .shared-profile-tabs button{border:0;box-shadow:none;border-radius:0!important;padding:13px 16px;margin-block:0;min-height:48px;font-size:14px}
+.workspace-shell .candidate-profile-modal .candidate-review-tabs button[aria-pressed=true],.workspace-shell .candidate-profile-modal .shared-profile-tabs button[aria-current=true]{background:transparent;color:var(--ws-text,#222);font-weight:650;border-bottom:3px solid #aa2630}
+.shared-career-aside{min-width:0}.shared-career-aside .profile-social-link{color:var(--ws-text,#222)}.shared-career-aside .profile-social-link small{color:var(--ws-muted,#666)}
+@media(max-width:800px){.candidate-decision-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.candidate-decision-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-decision-button{white-space:normal}}
+

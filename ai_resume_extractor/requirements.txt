@@ -1,0 +1,25 @@
+pydantic>=2.7.0
+langgraph>=0.2.0
+openai>=1.30.0
+httpx>=0.27.0
+python-dotenv>=1.0.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+pymupdf>=1.24.0
+python-docx>=1.1.0
+pdfplumber>=0.11.0
+rapidfuzz>=3.9.0
+dateparser>=1.2.0
+numpy>=1.26.0
+scipy>=1.13.0
+boto3>=1.34.0
+pytesseract>=0.3.10
+# Optional/Recommended for scanned PDFs/images (install if using PaddleOCR backend):
+# paddleocr>=2.7.0
+# paddlepaddle>=2.6.0
+# Optional for local GLiNER PII NER model (regex fallback works out-of-the-box):
+# gliner>=0.2.0
+# Optional for running ATS/benchmarks/run_benchmark.py:
+# ranx>=0.1.16
+pytest>=8.0.0

@@ -1,0 +1,6 @@
+.env
+backend-python/.venv/
+backend-python/__pycache__/
+backend-python/.pytest_cache/
+backend-go/bin/
+*.exe

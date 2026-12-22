@@ -2,15 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Briefcase, Eye, EyeOff, User as UserIcon } from 'lucide-react';
 import { ApiError } from '../api/client';
-import { AuthSplitLayout, getAuthShowcaseConfig } from '../components/auth/AuthSplitLayout';
+import { AuthSplitLayout, getAuthShowcaseConfig, authComparisonHref, type AuthComparisonOptions } from '../components/auth/AuthSplitLayout';
 import { OAuthButtons } from '../components/auth/OAuthButtons';
-import { GradientButton } from '../components/layout/BrandPrimitives';
 import { useAuth } from '../context/AuthContext';
 import type { AuthUser, UserRole } from '../types/domain';
 
 const pendingOAuthCallbacks = new Map<string, Promise<AuthUser>>();
 
-export function SignupPage() {
+export function SignupPage({ comparison }: { comparison?: AuthComparisonOptions } = {}) {
   const { register, completeGoogleOAuth, completeGitHubOAuth } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,25 +22,37 @@ export function SignupPage() {
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previewNotice, setPreviewNotice] = useState('');
+  const showPreviewNotice = () => setPreviewNotice('Design comparison only. No account details were submitted.');
   const [submitting, setSubmitting] = useState(false);
 
   const isCompany = role === 'recruiter';
-  const showcase = getAuthShowcaseConfig(role);
+  const showcase = getAuthShowcaseConfig(role, 'signup');
 
   useEffect(() => {
+    if (comparison) return;
     const oauthError = searchParams.get('error');
     const code = searchParams.get('code');
     const state = searchParams.get('state');
 
     let provider: 'google' | 'github' = 'google';
     try {
-      if (window.sessionStorage.getItem('defineai_oauth_provider') === 'github') {
-        provider = 'github';
+      const storedProvider = window.sessionStorage.getItem('defineai_oauth_provider');
+      if (storedProvider === 'github' || storedProvider === 'google') {
+        provider = storedProvider;
+      } else if (state && state.includes('.')) {
+        const encoded = state.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+        const parsed = JSON.parse(atob(encoded)) as { provider?: string };
+        if (parsed.provider === 'github') {
+          provider = 'github';
+        }
       }
     } catch {
-      // Ignore storage errors
+      // Ignore storage or state decode errors
     }
 
     if (oauthError) {
@@ -111,10 +122,11 @@ export function SignupPage() {
     return () => {
       cancelled = true;
     };
-  }, [completeGitHubOAuth, completeGoogleOAuth, navigate, searchParams, setSearchParams]);
+  }, [comparison, completeGitHubOAuth, completeGoogleOAuth, navigate, searchParams, setSearchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (comparison) { showPreviewNotice(); return; }
     setError(null);
 
     if (!name.trim()) {
@@ -131,6 +143,11 @@ export function SignupPage() {
       return;
     }
 
+    if (password !== confirmPassword) {
+      setError('Your passwords do not match. Please check them.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const createdUser = await register({
@@ -140,7 +157,7 @@ export function SignupPage() {
         role,
         company: isCompany ? company.trim() : '',
       });
-      navigate(createdUser.role === 'recruiter' ? '/company' : '/candidate');
+      navigate(createdUser.role === 'recruiter' ? '/company' : '/candidate', { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setError(
@@ -157,201 +174,95 @@ export function SignupPage() {
   };
 
   return (
-    <AuthSplitLayout {...showcase}>
-      <div className="space-y-6">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#1b141c]">
-            {isCompany ? 'Create your team account' : 'Create your account'}
-          </h1>
-          <p className="text-sm text-[#4c3f4e]">
-            {isCompany
-              ? 'Set up your Company / HR workspace on Define.ai.'
-              : 'Get started as a candidate on Define.ai in seconds.'}
-          </p>
+    <AuthSplitLayout {...showcase} variant="signup" comparison={comparison}>
+      <div className="login-form signup-form">
+        <div className="login-intro">
+          <h1>{isCompany ? 'Create your team account' : 'Create your account'}</h1>
+          <p>{isCompany ? 'Start building your hiring workspace.' : 'Take the next step towards your next role.'}</p>
         </div>
 
-        {/* Clean 2-tab pill role selector */}
-        <div
-          role="radiogroup"
-          aria-label="Account type"
-          className="grid grid-cols-2 rounded-full border border-[#bb8dc1]/35 bg-[#f7f3f7] p-1"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={isCompany}
-            onClick={() => setRole('recruiter')}
-            className={`inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-              isCompany
-                ? 'bg-white text-[#1b141c] shadow-xs'
-                : 'text-[#4c3f4e] hover:text-[#1b141c]'
-            }`}
+        <div className="login-role-section">
+          <p id="signup-role-label" className="login-label">Choose your workspace</p>
+          <div role="radiogroup" aria-labelledby="signup-role-label" className="login-roles"
+            onKeyDown={(event) => {
+              if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+                event.preventDefault();
+                const next = isCompany ? 'candidate' : 'recruiter';
+                setRole(next);
+                comparison?.onRoleChange?.(next);
+                setError(null);
+                event.currentTarget.querySelector<HTMLButtonElement>(`[data-role="${next}"]`)?.focus();
+              }
+            }}
           >
-            <Briefcase className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
-            Company / HR
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!isCompany}
-            onClick={() => setRole('candidate')}
-            className={`inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-              !isCompany
-                ? 'bg-white text-[#1b141c] shadow-xs'
-                : 'text-[#4c3f4e] hover:text-[#1b141c]'
-            }`}
-          >
-            <UserIcon className="h-4 w-4 text-[#bb8dc1]" aria-hidden="true" />
-            Candidate
-          </button>
+            <button type="button" role="radio" data-role="recruiter" aria-label="Company / HR"
+              aria-checked={isCompany} tabIndex={isCompany ? 0 : -1}
+              onClick={() => { setRole('recruiter'); comparison?.onRoleChange?.('recruiter'); setError(null); }} className="login-role-option">
+              <Briefcase size={23} strokeWidth={1.65} aria-hidden="true" />
+              <span><strong>Hiring team</strong><small>Find great talent</small></span><span className="login-radio" aria-hidden="true" />
+            </button>
+            <button type="button" role="radio" data-role="candidate" aria-label="Candidate"
+              aria-checked={!isCompany} tabIndex={!isCompany ? 0 : -1}
+              onClick={() => { setRole('candidate'); comparison?.onRoleChange?.('candidate'); setError(null); }} className="login-role-option">
+              <UserIcon size={23} strokeWidth={1.65} aria-hidden="true" />
+              <span><strong>Job seeker</strong><small>Find your next role</small></span><span className="login-radio" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {isCompany ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="signup-name"
-                  className="block text-sm font-medium text-[#1b141c] mb-1.5"
-                >
-                  Full name
-                </label>
-                <input
-                  id="signup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Maya Sterling"
-                  required
-                  className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="signup-company"
-                  className="block text-sm font-medium text-[#1b141c] mb-1.5"
-                >
-                  Company name
-                </label>
-                <input
-                  id="signup-company"
-                  type="text"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Acme Labs"
-                  className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-                />
-              </div>
-            </div>
-          ) : (
+        <form className="login-fields signup-fields" onSubmit={handleSubmit} noValidate={Boolean(comparison)}>
+          <div className={isCompany ? 'signup-two-col' : ''}>
             <div>
-              <label
-                htmlFor="signup-name"
-                className="block text-sm font-medium text-[#1b141c] mb-1.5"
-              >
-                Full name
-              </label>
-              <input
-                id="signup-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Rivera"
-                required
-                className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-              />
+              <label htmlFor="signup-name" className="login-label">Full name</label>
+              <input id="signup-name" type="text" autoComplete="name" value={name} onChange={e => { setName(e.target.value); setError(null); }}
+                placeholder="Your full name" required className="login-input" />
             </div>
-          )}
-
-          <div>
-            <label
-              htmlFor="signup-email"
-              className="block text-sm font-medium text-[#1b141c] mb-1.5"
-            >
-              {isCompany ? 'Work email' : 'Email'}
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={isCompany ? 'hr@company.com' : 'you@example.com'}
-              required
-              className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] px-4 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-            />
+            {isCompany && (
+              <div>
+                <label htmlFor="signup-company" className="login-label">Company name <span className="form-optional">(optional)</span></label>
+                <input id="signup-company" type="text" autoComplete="organization" value={company} onChange={e => { setCompany(e.target.value); setError(null); }}
+                  placeholder="Your company" className="login-input" />
+              </div>
+            )}
           </div>
-
           <div>
-            <label
-              htmlFor="signup-password"
-              className="block text-sm font-medium text-[#1b141c] mb-1.5"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="signup-password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                minLength={8}
-                required
-                className="w-full rounded-full border border-[#bb8dc1]/45 bg-[#f7f3f7] pl-4 pr-11 py-3 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#68586a] hover:text-[#1b141c] cursor-pointer"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
+            <label htmlFor="signup-email" className="login-label">{isCompany ? 'Work email' : 'Email'}</label>
+            <input id="signup-email" type="email" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setError(null); }}
+              placeholder={isCompany ? 'you@company.com' : 'you@example.com'} required className="login-input" />
+          </div>
+          <div className="signup-two-col">
+            <div>
+              <label htmlFor="signup-password" className="login-label">Create password</label>
+              <div className="login-password-wrap">
+                <input id="signup-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
+                  value={password} onChange={e => { setPassword(e.target.value); setError(null); }}
+                  placeholder="8+ characters" minLength={8} required className="login-input" />
+                <button type="button" className="login-password-toggle" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                  {showPassword ? <EyeOff size={20} strokeWidth={1.7} aria-hidden="true" /> : <Eye size={20} strokeWidth={1.7} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label htmlFor="signup-confirm-password" className="login-label">Confirm password</label>
+              <div className="login-password-wrap">
+                <input id="signup-confirm-password" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password"
+                  value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); setError(null); }}
+                  placeholder="Repeat password" minLength={8} required className="login-input" />
+                <button type="button" className="login-password-toggle" onClick={() => setShowConfirmPassword(v => !v)} aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'} aria-pressed={showConfirmPassword}>
+                  {showConfirmPassword ? <EyeOff size={20} strokeWidth={1.7} aria-hidden="true" /> : <Eye size={20} strokeWidth={1.7} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
           </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-[#c81e1e]/35 bg-[#c81e1e]/8 px-4 py-2.5 text-xs font-medium text-[#c81e1e]"
-            >
-              {error}
-            </div>
-          )}
-
-          <GradientButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={submitting}
-            className="w-full"
-          >
-            {submitting ? 'Creating account...' : 'Create account'}
-          </GradientButton>
+          {error && <div role="alert" className="login-error">{error}</div>}
+          <button type="submit" disabled={submitting} className="login-submit">{submitting ? 'Creating account…' : 'Create account'}</button>
         </form>
 
-        <OAuthButtons
-          role={role}
-          onSuccess={(u) =>
-            navigate(u.role === 'recruiter' ? '/company' : '/candidate')
-          }
-          onError={(msg) => setError(msg || null)}
-        />
-
-        <p className="text-center text-sm text-[#4c3f4e]">
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-[#c81e1e] hover:underline"
-          >
-            Sign in
-          </Link>
-        </p>
+        <div className="login-oauth">
+          <OAuthButtons role={role} onPreview={comparison ? showPreviewNotice : undefined} onSuccess={u => navigate(u.role === 'recruiter' ? '/company' : '/candidate', { replace: true })} onError={msg => setError(msg || null)} />
+        </div>
+        {previewNotice && <p className="auth-review-notice" role="status">{previewNotice}</p>}
+        <p className="login-create-account">Already have an account?{' '}<Link to={comparison ? authComparisonHref('login', comparison.layout, role, comparison.size) : `/login?role=${isCompany ? 'company' : 'candidate'}`}>Sign in</Link></p>
       </div>
     </AuthSplitLayout>
   );

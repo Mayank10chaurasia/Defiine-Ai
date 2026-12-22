@@ -1,0 +1,567 @@
+/* A private comparison route. None of these styles alter the production cards. */
+.design-review {
+  background: #f3f3f3;
+  padding: 32px max(20px, calc((100vw - 1600px) / 2 + 36px)) 40px;
+}
+.review-controls {
+  max-width: 1528px;
+  margin: 0 auto;
+}
+.review-control-heading,
+.review-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.review-kicker {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #aa2630;
+  margin: 0 0 8px;
+}
+.review-control-heading h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 3vw, 44px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.review-intro {
+  color: var(--ink-secondary);
+  margin-top: 10px;
+  font-size: 15px;
+  max-width: 65ch;
+}
+.review-variant-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 24px 0 16px;
+}
+.review-variant-list button {
+  border: 1px solid #d0d0d0;
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px;
+  text-align: left;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #281a1c;
+  cursor: pointer;
+}
+.review-variant-list button span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #aa2630;
+}
+.review-variant-list button strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.review-variant-list button[aria-pressed="true"] {
+  background: #171717;
+  color: white;
+  border-color: #171717;
+}
+.review-variant-list button[aria-pressed="true"] span {
+  color: #f1989a;
+}
+.review-variant-list button:not([aria-pressed="true"]):hover {
+  border-color: #aa2630;
+}
+.review-selection {
+  color: #665d5e;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.review-selection strong {
+  color: #281a1c;
+}
+.design-preview {
+  --review-columns: 4;
+  --preview-ink: #281a1c;
+  --preview-muted: #514042;
+  --preview-line: #d4d4d4;
+  max-width: 1528px;
+  margin-inline: auto;
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 9px;
+  padding: clamp(24px, 4vw, 54px);
+  min-height: min(680px, 72svh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(25px, 3.5vw, 44px);
+}
+.design-preview[data-section="approach"] {
+  --review-columns: 3;
+}
+.review-section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.1vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.13;
+}
+.design-preview[data-section="approach"] .review-section-head h2 {
+  font-size: clamp(32px, 3.7vw, 52px);
+}
+.review-design-list {
+  display: grid;
+  grid-template-columns: repeat(var(--review-columns), minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.review-design-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 2.25vw, 32px);
+  color: var(--preview-ink);
+}
+.review-card-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.review-step-index {
+  font-family: var(--font-display);
+  font-size: 31px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  color: #aa2630;
+  font-variant-numeric: tabular-nums;
+}
+.review-icon {
+  color: #aa2630;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.review-card-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.review-card-copy p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--preview-muted);
+}
+.review-get-started {
+  align-self: flex-start;
+  padding-inline: 24px;
+}
+.review-end {
+  max-width: 1528px;
+  margin: 20px auto 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: #aa2630;
+}
+
+/* V01 — one continuous register with an inked header register. */
+[data-variant="register"] .review-design-list {
+  gap: 0;
+  border: 1px solid #c8c8c8;
+  border-radius: 6px;
+  overflow: hidden;
+}
+[data-variant="register"] .review-design-item {
+  background: #fff;
+  border-right: 1px solid #c8c8c8;
+  padding-top: 22px;
+}
+[data-variant="register"] .review-design-item:nth-child(even) {
+  background: #f1f1f1;
+}
+[data-variant="register"] .review-design-item:last-child {
+  border-right: 0;
+}
+[data-variant="register"] .review-card-lead {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #c8c8c8;
+}
+[data-variant="register"] .review-icon {
+  color: #281a1c;
+}
+
+/* V02 — numbered milestones along a red thread; no decorative card boxes. */
+[data-variant="rail"] .review-design-list {
+  gap: 0;
+}
+[data-variant="rail"] .review-design-item {
+  position: relative;
+  padding: 20px 22px 24px;
+  border-bottom: 1px solid #d7d7d7;
+}
+[data-variant="rail"] .review-design-item::before {
+  content: "";
+  height: 1px;
+  position: absolute;
+  top: 42px;
+  left: 0;
+  right: 0;
+  background: #cbb3b3;
+}
+[data-variant="rail"] .review-design-item:first-child::before {
+  left: 20px;
+}
+[data-variant="rail"] .review-design-item:last-child::before {
+  right: calc(100% - 50px);
+}
+[data-variant="rail"] .review-card-lead {
+  position: relative;
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+  gap: 10px;
+  align-self: flex-start;
+  background: #fff;
+  padding-right: 8px;
+  z-index: 1;
+}
+[data-variant="rail"] .review-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 1px solid #aa2630;
+  background: #fff;
+}
+[data-variant="rail"] .review-step-index {
+  font-size: 20px;
+}
+
+/* V03 — dramatic charcoal panels with restrained red accents. */
+[data-variant="charcoal"] .review-design-item {
+  background: #171717;
+  color: #fff;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  padding: clamp(24px, 2.5vw, 36px);
+  min-height: 225px;
+}
+[data-variant="charcoal"] .review-design-item:nth-child(even) {
+  background: #212121;
+}
+[data-variant="charcoal"] .review-step-index,
+[data-variant="charcoal"] .review-icon {
+  color: #ee8b8e;
+}
+[data-variant="charcoal"] .review-card-copy p {
+  color: #d6d6d6;
+}
+[data-variant="charcoal"] .review-card-lead {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #484848;
+}
+
+/* V04 — compact horizontal ledger, each row reads as one clear instruction. */
+[data-variant="ledger"] .review-design-list {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid #d0d0d0;
+}
+[data-variant="ledger"] .review-design-item {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(18px, 3vw, 44px);
+  padding: 19px 20px;
+  border-bottom: 1px solid #d0d0d0;
+}
+[data-variant="ledger"] .review-design-item:nth-child(even) {
+  background: #f4f4f4;
+}
+[data-variant="ledger"] .review-card-lead {
+  min-width: 94px;
+  justify-content: flex-start;
+}
+[data-variant="ledger"] .review-icon {
+  color: #281a1c;
+}
+[data-variant="ledger"] .review-card-copy {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 28px;
+}
+[data-variant="ledger"] .review-card-copy p {
+  margin: 0;
+}
+[data-variant="ledger"][data-section="approach"] .review-card-lead {
+  min-width: 46px;
+}
+
+/* V05 — two-by-two tiles with a full-height icon column. */
+[data-variant="split"] .review-design-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-variant="split"] .review-design-item {
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  border: 1px solid #d4d4d4;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+[data-variant="split"] .review-card-lead {
+  background: #f0f0f0;
+  min-width: 100px;
+  padding: 20px 14px;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid #d4d4d4;
+}
+[data-variant="split"] .review-design-item:nth-child(even) .review-card-lead {
+  background: #171717;
+}
+[data-variant="split"]
+  .review-design-item:nth-child(even)
+  :is(.review-step-index, .review-icon) {
+  color: #f1989a;
+}
+[data-variant="split"] .review-card-copy {
+  padding: 22px;
+  align-self: center;
+}
+[data-variant="split"][data-section="approach"] .review-design-item:last-child {
+  grid-column: 1 / -1;
+}
+
+/* V06 — squared paper tiles with small corner labels and oversized symbols. */
+[data-variant="notch"] .review-design-item {
+  position: relative;
+  background: #f4f4f4;
+  border: 1px solid #cecece;
+  border-radius: 0 18px 0 0;
+  gap: 30px;
+}
+[data-variant="notch"] .review-card-lead {
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+}
+[data-variant="notch"] .review-step-index {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #fff;
+  background: #aa2630;
+  font-size: 15px;
+  padding: 11px 15px;
+  border-radius: 0 16px 0 6px;
+}
+[data-variant="notch"] .review-icon {
+  width: 56px;
+  height: 56px;
+  border: 1px solid #c7c7c7;
+  background: #fff;
+}
+[data-variant="notch"] .review-icon svg {
+  width: 31px;
+  height: 31px;
+}
+[data-variant="notch"][data-section="approach"] .review-card-lead {
+  flex-direction: row;
+}
+[data-variant="notch"][data-section="approach"] .review-design-item::after {
+  content: "";
+  width: 24px;
+  height: 4px;
+  position: absolute;
+  top: 0;
+  right: 16px;
+  background: #aa2630;
+}
+
+/* V07 — clean editorial columns with a crimson top rule and open paper. */
+[data-variant="rule"] .review-design-list {
+  gap: clamp(20px, 3vw, 36px);
+}
+[data-variant="rule"] .review-design-item {
+  background: transparent;
+  padding: 24px 0 16px;
+  border-top: 3px solid #aa2630;
+}
+[data-variant="rule"] .review-card-lead {
+  justify-content: flex-start;
+}
+[data-variant="rule"] .review-step-index {
+  color: #281a1c;
+  font-size: 42px;
+  letter-spacing: -0.065em;
+}
+[data-variant="rule"] .review-icon {
+  margin-left: auto;
+}
+[data-variant="rule"][data-section="approach"] .review-icon {
+  margin-left: 0;
+  width: 44px;
+  height: 44px;
+  justify-content: flex-start;
+}
+
+/* V08 — one lead panel followed by a structured sequence. */
+[data-variant="feature"] .review-design-list {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 0;
+  border: 1px solid #cecece;
+  border-radius: 8px;
+  overflow: hidden;
+}
+[data-variant="feature"] .review-design-item {
+  background: #fff;
+  border-bottom: 1px solid #d4d4d4;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 20px 26px;
+  gap: 20px;
+}
+[data-variant="feature"] .review-design-item:first-child {
+  grid-row: span 3;
+  background: #171717;
+  color: white;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 26px;
+  border-bottom: 0;
+}
+[data-variant="feature"][data-section="approach"]
+  .review-design-item:first-child {
+  grid-row: span 2;
+}
+[data-variant="feature"] .review-design-item:first-child .review-card-lead {
+  width: 100%;
+}
+[data-variant="feature"] .review-design-item:first-child .review-card-copy h3 {
+  font-size: clamp(25px, 2.5vw, 34px);
+}
+[data-variant="feature"]
+  .review-design-item:first-child
+  :is(.review-step-index, .review-icon) {
+  color: #f1989a;
+}
+[data-variant="feature"] .review-design-item:first-child .review-card-copy p {
+  color: #dedede;
+}
+[data-variant="feature"] .review-design-item:last-child {
+  border-bottom: 0;
+}
+[data-variant="feature"]
+  .review-design-item:not(:first-child)
+  .review-card-lead {
+  min-width: 80px;
+  justify-content: flex-start;
+}
+[data-variant="feature"][data-section="approach"]
+  .review-design-item:not(:first-child)
+  .review-card-lead {
+  min-width: 40px;
+}
+[data-variant="feature"]
+  .review-design-item:not(:first-child)
+  .review-step-index {
+  font-size: 22px;
+}
+
+@media (max-width: 1199px) {
+  .review-variant-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .design-preview {
+    min-height: auto;
+  }
+  .review-design-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .design-preview[data-section="approach"] .review-design-list {
+    grid-template-columns: 1fr;
+  }
+  [data-variant="register"] .review-design-item {
+    border-bottom: 1px solid #c8c8c8;
+  }
+  [data-variant="register"] .review-design-item:nth-child(2n) {
+    border-right: 0;
+  }
+  [data-variant="register"] .review-design-item:last-child {
+    border-bottom: 0;
+  }
+  [data-variant="rail"] .review-design-item::before {
+    display: none;
+  }
+  [data-variant="feature"] .review-design-list {
+    grid-template-columns: 1fr;
+  }
+  [data-variant="feature"] .review-design-item:first-child {
+    grid-row: auto;
+    padding-block: 30px;
+  }
+  [data-variant="split"] .review-card-lead {
+    min-width: 66px;
+  }
+}
+@media (max-width: 530px) {
+  .design-review {
+    padding: 20px 12px 28px;
+  }
+  .review-variant-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-variant-list button {
+    padding: 10px;
+  }
+  .review-design-list,
+  [data-variant="split"] .review-design-list {
+    grid-template-columns: 1fr;
+  }
+  [data-variant="register"] .review-design-item {
+    border-right: 0;
+  }
+  [data-variant="ledger"] .review-design-item,
+  [data-variant="feature"] .review-design-item:not(:first-child) {
+    align-items: flex-start;
+    gap: 13px;
+    padding: 18px 10px;
+  }
+  [data-variant="ledger"] .review-card-lead,
+  [data-variant="feature"]
+    .review-design-item:not(:first-child)
+    .review-card-lead {
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+  }
+  [data-variant="ledger"] .review-card-copy {
+    display: block;
+  }
+  [data-variant="ledger"] .review-card-copy p {
+    margin-top: 8px;
+  }
+  [data-variant="feature"] .review-design-item:not(:first-child) {
+    padding-inline: 18px;
+  }
+  [data-variant="split"] .review-card-copy {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,71 @@
+/* Shared candidate/company overview. The content width changes when the rail toggles. */
+.workspace-overview {
+  display:grid; gap:24px; min-width:0; width:100%; max-width:100%;
+  color:var(--ws-text); container:workspace-overview / inline-size;
+  --overview-paper:#e5e1df; --overview-radius:14px; --overview-gap:16px;
+}
+.overview-featured,.overview-destinations>div {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--overview-gap); align-items:stretch; min-width:0; grid-auto-rows:1fr;
+}
+.overview-summary,.overview-destination {
+  box-sizing:border-box; min-width:0; max-width:100%; display:flex; flex-direction:column;
+  overflow:hidden; background:var(--ws-surface); border:1px solid var(--ws-border);
+  border-radius:var(--overview-radius); transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease;
+}
+/* Match public editorial-card-panel: no pink fill or negative-margin media. */
+.workspace-overview .overview-art {
+  position:relative; isolation:isolate; overflow:hidden; flex:none; min-width:0;
+  width:100%; max-width:100%; aspect-ratio:3 / 2; max-height:192px;
+  background:var(--overview-paper); border-bottom:1px solid var(--ws-border);
+}
+.workspace-overview .overview-art img {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  max-width:100%; max-height:100%; min-width:0; min-height:0; object-fit:contain;
+  object-position:center; filter:contrast(1.10) brightness(1.13); mix-blend-mode:multiply;
+}
+.workspace-overview .overview-art .adaptive-art-dark { display:none; }
+/* Dark-mode exterior-only cutout on #262626 */
+.workspace-shell[data-theme="dark"] .workspace-overview .overview-art[data-adaptive-art="true"] { background:#262626; }
+.workspace-shell[data-theme="dark"] .workspace-overview .overview-art[data-adaptive-art="true"] .adaptive-art-light { display:none; }
+.workspace-shell[data-theme="dark"] .workspace-overview .overview-art[data-adaptive-art="true"] .adaptive-art-dark {
+  display:block; mix-blend-mode:normal; filter:drop-shadow(0 0 1px rgba(245,240,236,0.55));
+}
+.overview-summary-copy,.overview-destination-copy {
+  display:flex; flex:1; flex-direction:column; align-items:stretch; min-width:0; padding:18px; gap:10px;
+}
+.overview-summary h2,.overview-destination h3 { font-size:16px; font-weight:700; line-height:1.4; overflow-wrap:anywhere; }
+.overview-metric { font-size:32px; line-height:1.1; letter-spacing:-.035em; }
+.overview-summary p,.overview-destination p,.overview-context { color:var(--ws-muted); font-size:14px; line-height:1.45; overflow-wrap:anywhere; }
+.overview-context { font-size:12px; }
+.workspace-overview :is(.overview-summary,.overview-destination) .hero-cta {
+  margin-top:auto; min-height:50px; padding:12px 16px; max-width:100%; min-width:0;
+  white-space:normal; overflow-wrap:anywhere; text-decoration:none; align-self:stretch;
+}
+.workspace-overview .overview-destination .hero-cta-secondary { background:var(--ws-surface); border-color:var(--ws-border); color:var(--ws-text); }
+.workspace-overview .overview-destination .hero-cta-secondary:hover { background:var(--ws-subtle); border-color:var(--ws-border); color:var(--ws-text); }
+.overview-destinations { min-width:0; }
+.overview-destinations h2 { font-size:17px; font-weight:700; margin-bottom:12px; }
+.overview-destination-title { display:flex; align-items:center; gap:8px; min-width:0; }
+.overview-destination-title svg { width:17px; height:17px; color:var(--ws-muted); flex:none; }
+/* Same lift and restrained shadow as public editorial-hover-card. */
+@media (hover:hover) and (pointer:fine) {
+  .overview-summary:hover,.overview-destination:hover { border-color:#aaa5a3; box-shadow:0 4px 12px rgba(28,24,24,.075); transform:translateY(-2px); }
+  .workspace-shell[data-theme=dark] :is(.overview-summary,.overview-destination):hover { border-color:#777; box-shadow:0 4px 12px #0003; }
+}
+.overview-summary:focus-within,.overview-destination:focus-within { border-color:var(--ws-muted); }
+/* Keep the approved three-column V1 layout even when the desktop rail collapses.
+   Use available workspace width rather than adding narrow columns. */
+@container workspace-overview (min-width:1280px) {
+  .workspace-overview .overview-art { max-height:220px; }
+  .overview-summary-copy,.overview-destination-copy { padding:22px; }
+}
+@container workspace-overview (max-width:779px) { .overview-featured,.overview-destinations>div { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container workspace-overview (max-width:479px) { .overview-featured,.overview-destinations>div { grid-template-columns:minmax(0,1fr); } }
+@media(prefers-reduced-motion:reduce) { .overview-summary,.overview-destination{transition:none;transform:none!important} }
+
+@container workspace-overview (max-width:479px) {
+  .workspace-overview { gap:18px; --overview-gap:12px; }
+  .workspace-overview .overview-art { aspect-ratio:2.25 / 1; max-height:155px; }
+  .overview-summary-copy,.overview-destination-copy { padding:16px; gap:8px; }
+}

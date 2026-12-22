@@ -1,0 +1,200 @@
+.custom-sections-editor,
+.custom-section-editor,
+.custom-section-entry {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.custom-section-editor {
+  border-top: 1px solid var(--account-line, var(--ws-border, #ddd));
+  padding: 12px 0;
+}
+.custom-section-editor legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  padding-right: 8px;
+}
+.custom-section-entry {
+  border-top: 1px solid var(--account-line, var(--ws-border, #ddd));
+  padding-top: 12px;
+}
+.custom-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.custom-section-sharing,
+.grade-visibility,
+.profile-grid .grade-visibility {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ws-text, #231a1b) !important;
+  text-align: left;
+  cursor: pointer;
+}
+.workspace-shell[data-theme="dark"]
+  :is(
+    .custom-section-sharing,
+    .grade-visibility,
+    .profile-grid .grade-visibility
+  ),
+.first-login-setup[data-theme="dark"]
+  :is(
+    .custom-section-sharing,
+    .grade-visibility,
+    .profile-grid .grade-visibility
+  ) {
+  color: #f5f5f5 !important;
+}
+.custom-section-sharing input,
+.grade-visibility input,
+.profile-grid .grade-visibility input {
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  flex: none;
+  accent-color: #aa2630;
+  cursor: pointer;
+}
+.custom-section-content {
+  display: grid;
+  min-width: 0;
+}
+.custom-section-content article {
+  padding: 10px 12px;
+  border-radius: 6px;
+  transition: background-color 150ms ease;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.custom-section-content article + article {
+  border-top: 1px solid var(--account-line, var(--ws-border, #ddd));
+}
+.custom-section-content h4 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.custom-section-content p {
+  white-space: pre-wrap;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.custom-section-content article:hover {
+  background: var(--v3-row-hover, var(--ws-subtle, #f4f4f4));
+}
+.career-profile-tabs button:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.education-result-tail strong,
+.profile-school-result {
+  font-size: 15px !important;
+  font-weight: 550 !important;
+  font-variant-numeric: tabular-nums;
+}
+.profile-education-content {
+  padding-inline-start: 8px;
+}
+.profile-education-content .profile-degree-view {
+  padding-block: 8px;
+}
+.profile-education-content .profile-school-records article {
+  padding-block: 8px;
+}
+.custom-section-editor .profile-text-button {
+  justify-self: start;
+}
+.account-password-card {
+  transition: background-color 0.15s;
+}
+.account-password-card:hover,
+.profile-settings .profile-security-row:hover {
+  background: var(--ws-subtle, #f5f5f5);
+}
+.account-password-lock-icon {
+  color: #b47b28;
+}
+.workspace-shell[data-theme="dark"] .account-password-lock-icon {
+  color: #ecc37a;
+}
+
+/* Dashboard security prompts share the compact account-card layout. Settings remain unchanged. */
+.workspace-shell
+  .workspace-content
+  :is(.account-password-card, .account-connection-card) {
+  padding: 12px 16px;
+  border-radius: 9px;
+  min-height: 70px;
+}
+.workspace-shell
+  .workspace-content
+  :is(.account-password-card, .account-connection-card)
+  h2 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
+  font-weight: 650;
+}
+.workspace-shell
+  .workspace-content
+  :is(.account-password-card, .account-connection-card)
+  h2
+  + p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.workspace-shell
+  .workspace-content
+  :is(.account-password-card, .account-connection-card)
+  button {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.workspace-shell
+  .workspace-content
+  .account-password-card
+  .browse-apply-button {
+  min-height: 39px;
+  padding: 9px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #aa2630;
+  border-radius: 7px;
+  background: #aa2630;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
+}
+.workspace-shell
+  .workspace-content
+  .account-password-card
+  .browse-apply-button:hover:not(:disabled) {
+  background: #8c1c25;
+  border-color: #8c1c25;
+}
+@media (max-width: 520px) {
+  .workspace-shell
+    .workspace-content
+    :is(.account-password-card, .account-connection-card)
+    button {
+    width: 100%;
+  }
+}

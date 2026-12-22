@@ -37,7 +37,7 @@ const CURATED_VOICES: VirtualVoiceOption[] = [
     label: 'Aria (Warm Studio)',
     tone: 'Editorial · Empathetic Alto',
     lang: 'en-US',
-    pitch: 1.04,
+    pitch: 0.98,
   },
   {
     id: 'marcus-baritone',
@@ -72,6 +72,47 @@ function hasSpeechSynthesis(): boolean {
   );
 }
 
+const WARM_VOICE_PREFERENCES = [
+  'ava',
+  'aria',
+  'jenny',
+  'sonia',
+  'libby',
+  'emma',
+  'michelle',
+  'samantha',
+  'google uk english female',
+  'google us english',
+  'karen',
+  'hazel',
+  'zira',
+];
+
+/** Pick the smoothest, warmest English browser voice available (preferring Natural/Neural voices). */
+export function selectWarmBrowserVoice(voices?: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  let list = voices;
+  if (!list && hasSpeechSynthesis()) {
+    try {
+      list = window.speechSynthesis.getVoices() || [];
+    } catch {
+      list = [];
+    }
+  }
+  if (!list || list.length === 0) return undefined;
+  const english = list.filter((v) => v.lang.toLowerCase().startsWith('en'));
+  const pool = english.length > 0 ? english : list;
+  const score = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    let pts = 0;
+    if (name.includes('natural') || name.includes('neural') || name.includes('online')) pts += 50;
+    const prefIdx = WARM_VOICE_PREFERENCES.findIndex((p) => name.includes(p));
+    if (prefIdx !== -1) pts += 40 - prefIdx;
+    if (v.lang.toLowerCase().startsWith('en-us') || v.lang.toLowerCase().startsWith('en-gb')) pts += 5;
+    return pts;
+  };
+  return [...pool].sort((a, b) => score(b) - score(a))[0];
+}
+
 export function getAvailableVoices(): VirtualVoiceOption[] {
   let systemVoices: SpeechSynthesisVoice[] = [];
   if (hasSpeechSynthesis()) {
@@ -85,9 +126,11 @@ export function getAvailableVoices(): VirtualVoiceOption[] {
   const englishVoices = systemVoices.filter((v) =>
     v.lang.toLowerCase().startsWith('en')
   );
+  const warmVoice = selectWarmBrowserVoice(systemVoices);
 
   return CURATED_VOICES.map((preset, index) => {
-    const matchedSystem = englishVoices[index] ?? systemVoices[index];
+    const matchedSystem =
+      index === 0 && warmVoice ? warmVoice : englishVoices[index] ?? systemVoices[index];
     return {
       ...preset,
       systemVoiceName: matchedSystem?.name,

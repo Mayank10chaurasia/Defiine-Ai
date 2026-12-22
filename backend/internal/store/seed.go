@@ -15,12 +15,14 @@ func DefaultVoiceSettings() models.VoiceSettings {
 	}
 }
 
+const demoRecruiterID = "usr-demo-recruiter"
+
 func SeedUsers() []models.StoredUser {
 	recruiterHash, _ := auth.HashPassword("DefineRecruiter2026!")
 	candidateHash, _ := auth.HashPassword("DefineCandidate2026!")
 	return []models.StoredUser{
 		{
-			ID:           "usr-demo-recruiter",
+			ID:           demoRecruiterID,
 			Name:         "Maya Sterling",
 			Email:        "recruiter@define.ai",
 			Role:         "recruiter",

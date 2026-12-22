@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight,
   Award,
   CheckCircle2,
+  ClipboardCheck,
   GitBranch,
-  Play,
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  Square,
   TrendingUp,
 } from 'lucide-react';
 import type {
@@ -20,9 +18,9 @@ import type {
 } from '../../types/domain';
 import { speakText, stopAllSpeech, type SpeakHandle } from '../../utils/tts';
 import {
+  AudioPreviewButton,
   GradientButton,
   WaveformVisualizer,
-  recruiterInsightsVisualImg,
 } from '../layout/BrandPrimitives';
 
 export interface InterviewSummaryCardProps {
@@ -40,22 +38,22 @@ const COMPETENCY_META: Array<{
   {
     key: 'technical',
     label: 'Technical Depth',
-    barClass: 'bg-[#f03737]',
+    barClass: 'bg-[#ca4148]',
   },
   {
     key: 'communication',
     label: 'Communication Clarity',
-    barClass: 'bg-[#eb7b5c]',
+    barClass: 'bg-[#d1876d]',
   },
   {
     key: 'problemSolving',
     label: 'Problem Solving',
-    barClass: 'bg-[#bb8dc1]',
+    barClass: 'bg-[#c5a09b]',
   },
   {
     key: 'roleAlignment',
     label: 'Role Alignment',
-    barClass: 'bg-[#1b141c]',
+    barClass: 'bg-[#281a1c]',
   },
 ];
 
@@ -130,17 +128,17 @@ export function InterviewSummaryCard({
       {/* Saved Confirmation Banner */}
       <div
         role="status"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#eb7b5c]/60 bg-white px-5 py-4 shadow-xs"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d1876d]/60 bg-white px-5 py-4 shadow-xs"
       >
         <div className="flex items-center gap-3">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full coral-orchid-pill">
-            <CheckCircle2 className="h-5 w-5 text-[#1b141c]" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 text-[#281a1c]" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-bold text-[#1b141c]">
+            <p className="text-sm font-bold text-[#281a1c]">
               Saved to Recruiter Pipeline
             </p>
-            <p className="text-xs text-[#4c3f4e]">
+            <p className="text-xs text-[#514042]">
               {record.name}&apos;s rubric scorecard and {record.transcript.length}-turn
               TTS transcript are now live in the Recruiter Command Hub.
             </p>
@@ -150,7 +148,6 @@ export function InterviewSummaryCard({
         <Link to="/recruiter">
           <GradientButton variant="primary" size="sm">
             View in Recruiter Dashboard
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </GradientButton>
         </Link>
       </div>
@@ -166,10 +163,10 @@ export function InterviewSummaryCard({
                 <Award className="h-3.5 w-3.5" aria-hidden="true" />
                 Interview Complete
               </span>
-              <h1 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold text-[#1b141c] tracking-[-0.025em]">
+              <h1 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold text-[#281a1c] tracking-[-0.025em]">
                 {record.name}
               </h1>
-              <p className="text-xs text-[#4c3f4e] mt-0.5">{record.roleTitle}</p>
+              <p className="text-xs text-[#514042] mt-0.5">{record.roleTitle}</p>
             </div>
 
             {/* Animated Score Ring */}
@@ -181,9 +178,9 @@ export function InterviewSummaryCard({
               >
                 <defs>
                   <linearGradient id="scoreRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#f03737" />
-                    <stop offset="52%" stopColor="#eb7b5c" />
-                    <stop offset="100%" stopColor="#bb8dc1" />
+                    <stop offset="0%" stopColor="#ca4148" />
+                    <stop offset="52%" stopColor="#d1876d" />
+                    <stop offset="100%" stopColor="#c5a09b" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -191,7 +188,7 @@ export function InterviewSummaryCard({
                   cy="64"
                   r={radius}
                   fill="none"
-                  stroke="#ece5eb"
+                  stroke="#eee5e2"
                   strokeWidth="10"
                 />
                 <motion.circle
@@ -209,23 +206,23 @@ export function InterviewSummaryCard({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-3xl font-bold text-[#1b141c] tabular-nums leading-none">
+                <span className="font-display text-3xl font-bold text-[#281a1c] tabular-nums leading-none">
                   {record.overallScore}
                 </span>
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#68586a] mt-1">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#705b5d] mt-1">
                   / 100
                 </span>
               </div>
             </div>
           </div>
 
-          <p className="rounded-2xl bg-[#f7f3f7] border border-[#bb8dc1]/30 p-4 text-xs leading-relaxed text-[#4c3f4e]">
+          <p className="rounded-2xl bg-[#f8f2f0] border border-[#c5a09b]/30 p-4 text-xs leading-relaxed text-[#514042]">
             {record.summary}
           </p>
 
           {/* 4 Competency Breakdown Bars */}
           <div className="space-y-3.5">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#68586a]">
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#705b5d]">
               Competency Breakdown
             </h2>
             {COMPETENCY_META.map((item) => {
@@ -233,14 +230,14 @@ export function InterviewSummaryCard({
               return (
                 <div key={item.key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#1b141c]">
+                    <span className="font-semibold text-[#281a1c]">
                       {item.label}
                     </span>
-                    <span className="font-mono font-bold text-[#1b141c] tabular-nums">
+                    <span className="font-mono font-bold text-[#281a1c] tabular-nums">
                       {score}/100
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#eee5e2]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${score}%` }}
@@ -255,30 +252,30 @@ export function InterviewSummaryCard({
 
           {/* Strengths & Growth Areas */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 pt-2">
-            <div className="rounded-2xl border border-[#bb8dc1]/30 bg-[#f7f3f7] p-4 space-y-2">
-              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#1b141c]">
-                <Sparkles className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+            <div className="rounded-2xl border border-[#c5a09b]/30 bg-[#f8f2f0] p-4 space-y-2">
+              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#281a1c]">
+                <Sparkles className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 Key Strengths
               </div>
-              <ul className="space-y-1.5 text-xs text-[#4c3f4e]">
+              <ul className="space-y-1.5 text-xs text-[#514042]">
                 {record.strengths.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#eb7b5c]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1876d]" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#bb8dc1]/30 bg-white p-4 space-y-2">
-              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#1b141c]">
-                <TrendingUp className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+            <div className="rounded-2xl border border-[#c5a09b]/30 bg-white p-4 space-y-2">
+              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#281a1c]">
+                <TrendingUp className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 Growth &amp; Follow-Up Focus
               </div>
-              <ul className="space-y-1.5 text-xs text-[#4c3f4e]">
+              <ul className="space-y-1.5 text-xs text-[#514042]">
                 {record.improvements.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#bb8dc1]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c5a09b]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -287,18 +284,14 @@ export function InterviewSummaryCard({
           </div>
 
           {/* Integrity Audit Card */}
-          <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7] p-4 flex items-center gap-3.5">
-            <img
-              src={recruiterInsightsVisualImg}
-              alt="Define.ai rubric audit prism visual"
-              className="h-14 w-16 rounded-xl object-cover border border-[#bb8dc1]/30 shrink-0"
-            />
+          <div className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0] p-4 flex items-center gap-3.5">
+            <div className="h-14 w-16 rounded-lg border border-[#d6d6d6] bg-white flex items-center justify-center text-[#aa2630] shrink-0"><ClipboardCheck size={27} strokeWidth={1.6} aria-hidden="true" /></div>
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#1b141c]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#c81e1e]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#281a1c]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#aa2630]" aria-hidden="true" />
                 Explainability Audit Record
               </div>
-              <p className="text-[11px] leading-relaxed text-[#4c3f4e]">
+              <p className="text-[11px] leading-relaxed text-[#514042]">
                 {record.integrityNote}
               </p>
             </div>
@@ -307,14 +300,14 @@ export function InterviewSummaryCard({
 
         {/* Right: Full Q&A Transcript with TTS Replay */}
         <div className="lg:col-span-7 min-w-0 surface-card rounded-3xl p-6 sm:p-7 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece5eb] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee5e2] pb-4">
             <div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1b141c]">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#281a1c]">
                 Full Interview Transcript &amp; TTS Replay
               </h2>
-              <p className="text-xs text-[#4c3f4e] mt-0.5">
+              <p className="text-xs text-[#514042] mt-0.5">
                 Replay any candidate response using{' '}
-                <span className="font-mono font-semibold text-[#1b141c]">
+                <span className="font-mono font-semibold text-[#281a1c]">
                   {voiceSettings.candidateVoiceName}
                 </span>
                 .
@@ -334,13 +327,13 @@ export function InterviewSummaryCard({
               return (
                 <div
                   key={turn.id}
-                  className={`rounded-2xl border border-[#bb8dc1]/30 border-l-[3px] ${
-                    turn.isFollowUp ? 'border-l-[#bb8dc1]' : 'border-l-[#eb7b5c]'
-                  } bg-[#f7f3f7] p-5 space-y-3`}
+                  className={`rounded-2xl border border-[#c5a09b]/30 border-l-[3px] ${
+                    turn.isFollowUp ? 'border-l-[#c5a09b]' : 'border-l-[#d1876d]'
+                  } bg-[#f8f2f0] p-5 space-y-3`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#1b141c] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
+                      <span className="rounded-full bg-[#281a1c] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
                         Turn {idx + 1}
                       </span>
                       {turn.isFollowUp && (
@@ -349,63 +342,50 @@ export function InterviewSummaryCard({
                           Adaptive Follow-Up
                         </span>
                       )}
-                      <span className="rounded-full bg-white border border-[#bb8dc1]/35 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#4c3f4e] uppercase">
+                      <span className="rounded-full bg-white border border-[#c5a09b]/35 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#514042] uppercase">
                         {turn.responseMode}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="rounded-md bg-white border border-[#bb8dc1]/30 px-2 py-0.5 font-mono text-xs font-bold text-[#c81e1e] tabular-nums">
+                      <span className="rounded-md bg-white border border-[#c5a09b]/30 px-2 py-0.5 font-mono text-xs font-bold text-[#aa2630] tabular-nums">
                         Score: {turn.turnScore}/100
                       </span>
-                      <GradientButton
-                        variant={isPlaying ? 'orchid' : 'secondary'}
-                        size="sm"
-                        onClick={() =>
-                          handleReplayTurn(turn.id, turn.candidateAnswer)
-                        }
-                      >
-                        {isPlaying ? (
-                          <>
-                            <Square className="h-3 w-3" aria-hidden="true" />
-                            Stop TTS
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3 w-3 text-[#c81e1e]" aria-hidden="true" />
-                            Play Answer via TTS
-                          </>
-                        )}
-                      </GradientButton>
+                      <AudioPreviewButton
+                        active={isPlaying}
+                        label="Play Answer via TTS"
+                        activeLabel="Stop TTS"
+                        onClick={() => handleReplayTurn(turn.id, turn.candidateAnswer)}
+                      />
                     </div>
                   </div>
 
-                  <p className="text-sm font-bold text-[#1b141c] leading-snug">
+                  <p className="text-sm font-bold text-[#281a1c] leading-snug">
                     {turn.question}
                   </p>
 
-                  <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-[#4c3f4e] border border-[#ece5eb]">
+                  <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-[#514042] border border-[#eee5e2]">
                     {turn.candidateAnswer}
                   </p>
 
                   {isPlaying && (
                     <div className="space-y-1">
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ece5eb]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eee5e2]">
                         <div
                           className="h-full brand-ribbon transition-all duration-100"
                           style={{ width: `${Math.round(playProgress * 100)}%` }}
                         />
                       </div>
-                      <div className="flex justify-end font-mono text-[10px] font-semibold text-[#4c3f4e] tabular-nums">
+                      <div className="flex justify-end font-mono text-[10px] font-semibold text-[#514042] tabular-nums">
                         {Math.round(playProgress * 100)}%
                       </div>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#68586a]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#705b5d]">
                     <span>
                       Rubric Signal:{' '}
-                      <strong className="text-[#1b141c]">{turn.rubricSignal}</strong>
+                      <strong className="text-[#281a1c]">{turn.rubricSignal}</strong>
                     </span>
                     <span className="font-mono tabular-nums">{turn.durationSeconds}s</span>
                   </div>
@@ -415,7 +395,7 @@ export function InterviewSummaryCard({
           </div>
 
           {/* Footer CTAs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#ece5eb]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#eee5e2]">
             <GradientButton
               variant="secondary"
               size="md"
@@ -425,14 +405,13 @@ export function InterviewSummaryCard({
                 onStartAnother();
               }}
             >
-              <RotateCcw className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+              <RotateCcw className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
               Start Another Interview
             </GradientButton>
 
             <Link to="/recruiter">
               <GradientButton variant="primary" size="md">
                 View in Recruiter Dashboard
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </GradientButton>
             </Link>
           </div>

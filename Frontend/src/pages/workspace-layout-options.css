@@ -1,0 +1,22 @@
+.workspace-layout-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--ws-border, #444);
+  border-radius: 7px;
+  background: var(--ws-surface, #222);
+  color: var(--ws-text, #f3f3f3);
+}
+.workspace-layout-choice button {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.workspace-layout-choice button[aria-pressed=true] { background: var(--ws-subtle, #383838); font-weight: 700; }
+.workspace-layout-choice button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.workspace-shell[data-theme=dark]:has(.workspace-global-header) { background: #151515; }
+.workspace-shell[data-theme=dark] :is(.workspace-content,.profile-settings-panel,.profile-overview-card,.notification-list) { color-scheme: dark; }

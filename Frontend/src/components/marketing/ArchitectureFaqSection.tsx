@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, HelpCircle, MessageCircle } from 'lucide-react';
-import { GradientButton, SectionContainer } from '../layout/BrandPrimitives';
+import { Minus, Plus } from 'lucide-react';
+import { SectionContainer } from '../layout/BrandPrimitives';
+import faqEditorial from '../../assets/editorial/faq-editorial.webp';
 
 const FAQS = [
   {
@@ -33,83 +33,89 @@ const FAQS = [
 
 export function ArchitectureFaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const faqId = useId();
 
   return (
     <SectionContainer id="architecture" className="py-16 sm:py-24">
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-3">
-            <h2 className="font-display text-3xl font-bold tracking-tight text-[#1b141c] sm:text-4xl">
-              Before you get started.
-            </h2>
-            <p className="text-base leading-relaxed text-[#4c3f4e]">
-              Everything you need to know about using Define.ai, whether
-              you&apos;re hiring or applying.
-            </p>
-          </div>
+      <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-7 xl:gap-x-20">
+        <div className="space-y-3 lg:col-start-2 lg:row-start-1">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem]">
+            Frequently asked questions.
+          </h2>
+          <p className="max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
+            Everything you need to know about using Define.ai, whether
+            you&apos;re hiring or applying.
+          </p>
+        </div>
 
-          <div className="rounded-3xl border border-[#bb8dc1]/35 bg-[#1b141c] p-6 text-white space-y-4 shadow-lg">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-[#eb7b5c]">
-              <HelpCircle className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="font-display text-xl font-bold text-white">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center">
+          <img
+            src={faqEditorial}
+            alt="Two people opening a reference handbook together and finding answers to their questions"
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            className="editorial-art faq-editorial-art block w-full h-auto"
+          />
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-[var(--border-subtle)] pb-5 sm:mt-6">
+            <div className="space-y-1">
+              <h3 className="font-display text-xl font-bold text-[var(--ink-primary)]">
                 Still have a question?
               </h3>
-              <p className="mt-1 text-sm text-white/75">
+              <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                 We&apos;re here to help.
               </p>
             </div>
-            <div>
-              <Link to="/contact">
-                <GradientButton variant="primary" size="sm">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Get in touch
-                </GradientButton>
-              </Link>
-            </div>
+            <Link
+              to="/contact"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent-crimson-cta)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8c1c25]"
+            >
+              Contact us
+            </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-7 space-y-3">
+        <div className="min-w-0 border-t border-[var(--border-strong)] lg:col-start-2 lg:row-start-2">
           {FAQS.map((item, idx) => {
             const isOpen = openIdx === idx;
+            const triggerId = `${faqId}-question-${idx}`;
+            const panelId = `${faqId}-answer-${idx}`;
+
             return (
-              <div
-                key={item.q}
-                className="surface-card overflow-hidden rounded-2xl transition-colors"
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+              <div key={item.q} className="border-b border-[var(--border-strong)]">
+                <h3>
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIdx(isOpen ? null : idx)}
+                    className="group flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-5 py-4 text-left sm:min-h-[70px] sm:py-5"
+                  >
+                    <span className="font-display text-base font-bold leading-snug text-[var(--ink-primary)] sm:text-lg">
+                      {item.q}
+                    </span>
+                    {isOpen ? (
+                      <Minus className="h-5 w-5 shrink-0 text-[var(--accent-crimson-cta)]" strokeWidth={1.8} aria-hidden="true" />
+                    ) : (
+                      <Plus className="h-5 w-5 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent-crimson-cta)]" strokeWidth={1.8} aria-hidden="true" />
+                    )}
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                 >
-                  <span className="font-display text-base font-bold text-[#1b141c]">
-                    {item.q}
-                  </span>
-                  <ChevronDown
-                    className={`h-5 w-5 shrink-0 text-[#4c3f4e] transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#c81e1e]' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="border-t border-[#ece5eb] px-5 py-4 text-sm leading-relaxed text-[#4c3f4e]">
-                        {item.a}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  <div className="overflow-hidden min-h-0">
+                    <p className="max-w-2xl pb-5 pr-8 text-base leading-relaxed text-[var(--ink-secondary)]">
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}

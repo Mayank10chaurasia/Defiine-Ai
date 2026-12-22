@@ -1,14 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Search } from 'lucide-react';
-
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
+import { Check, ChevronDown, LayoutList, Search } from "lucide-react";
 export interface SelectOption {
   value: string;
   label: string;
   displayLabel?: string;
+  icon?: ComponentType<{ size?: number | string; className?: string }>;
 }
-
 interface SelectDropdownProps {
   id?: string;
+  ariaLabel?: string;
+  disabled?: boolean;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -16,147 +24,245 @@ interface SelectDropdownProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   openUpward?: boolean;
+  stageColors?: boolean;
+  variant?: "field" | "section";
+}
+function focusOption(option?: HTMLButtonElement | null) {
+  if (!option) return;
+  option.focus({ preventScroll: true });
+  const scroller = option.parentElement;
+  if (!scroller) return;
+  const item = option.getBoundingClientRect();
+  const list = scroller.getBoundingClientRect();
+  if (item.top < list.top) scroller.scrollTop += item.top - list.top;
+  else if (item.bottom > list.bottom) scroller.scrollTop += item.bottom - list.bottom;
 }
 
 export function SelectDropdown({
   id,
+  ariaLabel,
+  disabled = false,
   value,
   options,
   onChange,
-  placeholder = 'Select…',
+  placeholder = "Select…",
   searchable = false,
-  searchPlaceholder = 'Search…',
+  searchPlaceholder = "Search…",
   openUpward = false,
+  stageColors = false,
+  variant = "field",
 }: SelectDropdownProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-
+  const root = useRef<HTMLDivElement>(null),
+    trigger = useRef<HTMLButtonElement>(null),
+    search = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const isSection = variant === "section";
+  const [open, setOpen] = useState(false),
+    [query, setQuery] = useState("");
+  const [mobilePlacement, setMobilePlacement] = useState<{ up: boolean; height: number } | null>(null);
+  useEffect(() => {
+    if (!open || isSection) { setMobilePlacement(null); return; }
+    const measure = () => {
+      const rect = trigger.current?.getBoundingClientRect();
+      if (!rect || window.innerWidth > 850) { setMobilePlacement(null); return; }
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const above = Math.max(0, rect.top - top - 14);
+      const below = Math.max(0, bottom - rect.bottom - 14);
+      const up = openUpward ? above >= 80 || above >= below : below < 230 && above > below;
+      const height = Math.max(44, Math.floor((up ? above : below) - (searchable ? 52 : 0)));
+      setMobilePlacement(prev => prev?.up === up && prev.height === height ? prev : { up, height });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [open, openUpward, searchable, isSection]);
+  const selected = options.find((o) => o.value === value);
+  const Icon = selected?.icon;
+  const filtered = useMemo(
+    () =>
+      options.filter((o) =>
+        (o.label + " " + o.value)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      ),
+    [options, query],
+  );
   useEffect(() => {
     if (!open) {
-      setQuery('');
+      setQuery("");
       return;
     }
-    if (searchable) {
-      setTimeout(() => searchInputRef.current?.focus(), 0);
-    }
-    const handleOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setOpen(false);
-      }
+    if (searchable) search.current?.focus({ preventScroll: true });
+    else
+      focusOption(
+        root.current?.querySelector<HTMLButtonElement>(
+          "[role=option][aria-selected=true]",
+        ) || root.current?.querySelector<HTMLButtonElement>("[role=option]")
+      );
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEsc);
-    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
   }, [open, searchable]);
-
-  const selectedOption = useMemo(
-    () => options.find((opt) => opt.value === value) ?? null,
-    [options, value]
-  );
-
-  const filteredOptions = useMemo(() => {
-    const clean = query.trim().toLowerCase();
-    if (!clean) return options;
-    return options.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(clean) ||
-        opt.value.toLowerCase().includes(clean)
-    );
-  }, [options, query]);
-
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      className="relative define-select min-w-0"
+      data-variant={variant}
+      ref={root}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          e.preventDefault();
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+          return;
+        }
+        if (e.target === search.current && ["Home", "End"].includes(e.key))
+          return;
+        if (
+          disabled ||
+          !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+        )
+          return;
+        e.preventDefault();
+        if (!open) {
+          setOpen(true);
+          return;
+        }
+        const items = Array.from(
+          root.current?.querySelectorAll<HTMLButtonElement>("[role=option]") ||
+            [],
+        );
+        if (!items.length) return;
+        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        focusOption(items[
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? items.length - 1
+              : e.key === "ArrowDown"
+                ? (i + 1) % items.length
+                : i <= 0
+                  ? items.length - 1
+                  : i - 1
+        ]);
+      }}
+    >
       <button
         id={id}
+        ref={trigger}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e2dbe4] bg-white px-3.5 py-2 text-sm transition-colors hover:border-[#bb8dc1] focus:border-[#c81e1e] focus:outline-none cursor-pointer"
+        aria-expanded={open}
+        data-variant={variant}
+        aria-controls={open ? listId : undefined}
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        className={
+          "define-select-trigger flex w-full min-h-[44px] items-center justify-between gap-2 rounded-[8px] border px-3.5 py-2.5 text-sm transition-colors cursor-pointer " +
+          (isSection
+            ? "font-semibold focus-visible:ring-2 focus-visible:ring-[#aa2630]/35"
+            : "bg-white outline-none focus-visible:outline-none focus-visible:border-[#aa2630]! focus-visible:ring-2 focus-visible:ring-[#aa2630]/35 hover:border-[#c5a09b] " + (open ? "border-[#aa2630]!" : "border-[#e5d9d4]"))
+        }
+        style={{
+          background: isSection ? "var(--ws-subtle, #f5f5f5)" : "var(--ws-surface, #fff)",
+          color: "var(--ws-text, #202020)",
+          borderColor: !isSection && open ? "#aa2630" : "var(--ws-border,#ddd)",
+        }}
       >
-        <span
-          className={`truncate ${
-            selectedOption ? 'text-[#1b141c]' : 'text-[#68586a]/65'
-          }`}
-        >
-          {selectedOption
-            ? selectedOption.displayLabel ?? selectedOption.label
-            : placeholder}
+        <span className="flex items-center gap-2 min-w-0">
+          {isSection && <LayoutList size={17} className="shrink-0 text-[var(--ws-muted)]" aria-hidden="true" />}
+          {!isSection && Icon && <Icon size={15} className="shrink-0" />}
+          <span className="truncate" data-stage={stageColors?value:undefined}>
+            {selected?.displayLabel ?? selected?.label ?? placeholder}
+          </span>
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#68586a] transition-transform duration-150 ${
-            open ? 'rotate-180 text-[#c81e1e]' : ''
-          }`}
-          aria-hidden="true"
+          size={16}
+          className={
+            "shrink-0 transition-transform " + (open ? "rotate-180 " : "") + (isSection ? "text-[var(--ws-muted)]" : open ? "text-[#aa2630] dark:text-[#ff9699]" : "")
+          }
         />
       </button>
-
       {open && (
         <div
+          id={listId}
           role="listbox"
-          className={`absolute left-0 z-50 w-full min-w-[210px] overflow-hidden rounded-xl border border-[#e5dde7] bg-white shadow-[0_18px_40px_-14px_rgba(27,20,28,0.22)] ${
-            openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-          }`}
+          aria-label={ariaLabel || placeholder}
+          className={
+            "define-select-menu z-50 w-full min-w-0 max-w-[calc(100vw-24px)] overflow-hidden rounded-lg border " +
+            (isSection ? "relative mt-1.5" : "absolute shadow-lg " + ((mobilePlacement?.up ?? openUpward) ? "bottom-full mb-1.5" : "top-full mt-1.5"))
+          }
+          style={{
+            left: 0,
+            right: 0,
+            background: "var(--ws-surface,#fff)",
+            color: "var(--ws-text,#202020)",
+            borderColor: "var(--ws-border,#ddd)",
+          }}
         >
           {searchable && (
-            <div className="border-b border-[#ece5eb] p-2">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#68586a]"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full rounded-lg border border-[#e2dbe4] bg-[#fafafa] py-1.5 pl-8 pr-2.5 text-xs text-[#1b141c] placeholder:text-[#68586a]/60 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
-                />
-              </div>
+            <div className="p-2 flex items-center gap-2">
+              <Search size={15} />
+              <input
+                ref={search}
+                aria-label={searchPlaceholder}
+                placeholder={searchPlaceholder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full min-w-0 bg-transparent text-sm p-1"
+              />
             </div>
           )}
-
-          <div className="max-h-52 overflow-y-auto p-1.5 space-y-0.5">
-            {filteredOptions.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-[#68586a]">No matches</p>
-            ) : (
-              filteredOptions.map((opt) => {
-                const isSelected = opt.value === value;
+          <div className={`${isSection ? "max-h-60" : "max-h-80"} overflow-y-auto overscroll-contain p-1`} style={mobilePlacement?{maxHeight:Math.min(320,mobilePlacement.height)}:undefined}>
+            {filtered.length ? (
+              filtered.map((o) => {
+                const OptionIcon = o.icon;
                 return (
                   <button
-                    key={opt.value}
-                    type="button"
+                    key={o.value}
                     role="option"
-                    aria-selected={isSelected}
+                    aria-selected={o.value === value}
+                    data-stage={stageColors?o.value:undefined}
+                    type="button"
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors"
+                    style={
+                      o.value === value
+                        ? { fontWeight: 600 }
+                        : undefined
+                    }
                     onClick={() => {
-                      onChange(opt.value);
+                      onChange(o.value);
                       setOpen(false);
+                      trigger.current?.focus({ preventScroll: true });
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#c81e1e]/8 font-semibold text-[#c81e1e]'
-                        : 'font-medium text-[#1b141c] hover:bg-[#f7f3f7]'
-                    }`}
                   >
-                    <span className="truncate">{opt.label}</span>
-                    {isSelected && (
-                      <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {OptionIcon && (
+                      <OptionIcon size={15} className="shrink-0" />
                     )}
+                    <span className="flex-1">{o.label}</span>
+                    {o.value === value && <Check size={15} />}
                   </button>
                 );
               })
+            ) : (
+              <p className="p-3 text-sm">No matches</p>
             )}
           </div>
         </div>

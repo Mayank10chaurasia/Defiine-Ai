@@ -124,7 +124,7 @@ export function AuthModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeAuthModal}
-            className="fixed inset-0 bg-[#1b141c]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#281a1c]/45 backdrop-blur-xs"
             aria-hidden="true"
           />
 
@@ -136,7 +136,7 @@ export function AuthModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#bb8dc1]/45 bg-white shadow-[0_28px_64px_-24px_rgba(27,20,28,0.45)]"
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#c5a09b]/45 bg-white shadow-[0_28px_64px_-24px_rgba(40,26,28,0.45)]"
           >
             <div className="brand-ribbon h-0.5 w-full" aria-hidden="true" />
 
@@ -146,13 +146,13 @@ export function AuthModal() {
                   <DefineLogo size="sm" />
                   <h2
                     id="auth-modal-title"
-                    className="mt-3 text-2xl font-bold tracking-tight text-[#1b141c]"
+                    className="mt-3 text-2xl font-bold tracking-tight text-[#281a1c]"
                   >
                     {authModalMode === 'login'
                       ? 'Sign in to Define.ai'
                       : 'Get started with Define.ai'}
                   </h2>
-                  <p className="mt-1 text-sm text-[#4c3f4e]">
+                  <p className="mt-1 text-sm text-[#514042]">
                     {authModalMode === 'login'
                       ? 'Access your persisted candidate interviews or recruiter hub.'
                       : 'Create your Go-backed workspace account in seconds.'}
@@ -163,7 +163,7 @@ export function AuthModal() {
                   type="button"
                   onClick={closeAuthModal}
                   aria-label="Close authentication modal"
-                  className="rounded-full p-2 text-[#4c3f4e] hover:bg-[#ece5eb] hover:text-[#1b141c] transition-colors cursor-pointer"
+                  className="rounded-full p-2 text-[#514042] hover:bg-[#eee5e2] hover:text-[#281a1c] transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -171,7 +171,7 @@ export function AuthModal() {
 
               {/* Mode Switcher */}
               <div
-                className="mt-5 grid grid-cols-2 rounded-2xl bg-[#f7f3f7] p-1 border border-[#bb8dc1]/30"
+                className="mt-5 grid grid-cols-2 rounded-2xl bg-[#f8f2f0] p-1 border border-[#c5a09b]/30"
                 role="tablist"
                 aria-label="Authentication mode"
               >
@@ -182,8 +182,8 @@ export function AuthModal() {
                   onClick={() => handleModeSwitch('login')}
                   className={`rounded-xl py-2 text-sm font-semibold transition-all cursor-pointer ${
                     authModalMode === 'login'
-                      ? 'bg-white text-[#1b141c] shadow-xs border border-[#bb8dc1]/30'
-                      : 'text-[#4c3f4e] hover:text-[#1b141c]'
+                      ? 'bg-white text-[#281a1c] shadow-xs border border-[#c5a09b]/30'
+                      : 'text-[#514042] hover:text-[#281a1c]'
                   }`}
                 >
                   Login
@@ -195,8 +195,8 @@ export function AuthModal() {
                   onClick={() => handleModeSwitch('register')}
                   className={`rounded-xl py-2 text-sm font-semibold transition-all cursor-pointer ${
                     authModalMode === 'register'
-                      ? 'bg-white text-[#1b141c] shadow-xs border border-[#bb8dc1]/30'
-                      : 'text-[#4c3f4e] hover:text-[#1b141c]'
+                      ? 'bg-white text-[#281a1c] shadow-xs border border-[#c5a09b]/30'
+                      : 'text-[#514042] hover:text-[#281a1c]'
                   }`}
                 >
                   Get Started
@@ -207,7 +207,7 @@ export function AuthModal() {
                 {authModalMode === 'register' && (
                   <>
                     <div>
-                      <span className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#68586a] mb-2">
+                      <span className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#705b5d] mb-2">
                         Choose your workspace role
                       </span>
                       <div
@@ -222,20 +222,20 @@ export function AuthModal() {
                           onClick={() => setRole('candidate')}
                           className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                             role === 'candidate'
-                              ? 'border-[#c81e1e] bg-[#ece5eb]/45 shadow-xs'
-                              : 'border-[#bb8dc1]/35 bg-[#f7f3f7]/60 hover:border-[#bb8dc1]'
+                              ? 'border-[#aa2630] bg-[#eee5e2]/45 shadow-xs'
+                              : 'border-[#c5a09b]/35 bg-[#f8f2f0]/60 hover:border-[#c5a09b]'
                           }`}
                         >
                           <div className="flex w-full items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1b141c]">
-                              <Mic className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#281a1c]">
+                              <Mic className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
                               Candidate
                             </span>
                             {role === 'candidate' && (
-                              <CheckCircle2 className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+                              <CheckCircle2 className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
                             )}
                           </div>
-                          <span className="mt-1 text-xs text-[#4c3f4e] leading-snug">
+                          <span className="mt-1 text-xs text-[#514042] leading-snug">
                             Take voice &amp; TTS interviews, review your rubric scorecard.
                           </span>
                         </button>
@@ -247,20 +247,20 @@ export function AuthModal() {
                           onClick={() => setRole('recruiter')}
                           className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                             role === 'recruiter'
-                              ? 'border-[#c81e1e] bg-[#ece5eb]/45 shadow-xs'
-                              : 'border-[#bb8dc1]/35 bg-[#f7f3f7]/60 hover:border-[#bb8dc1]'
+                              ? 'border-[#aa2630] bg-[#eee5e2]/45 shadow-xs'
+                              : 'border-[#c5a09b]/35 bg-[#f8f2f0]/60 hover:border-[#c5a09b]'
                           }`}
                         >
                           <div className="flex w-full items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1b141c]">
-                              <Briefcase className="h-4 w-4 text-[#bb8dc1]" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#281a1c]">
+                              <Briefcase className="h-4 w-4 text-[#c5a09b]" aria-hidden="true" />
                               Recruiter
                             </span>
                             {role === 'recruiter' && (
-                              <CheckCircle2 className="h-4 w-4 text-[#c81e1e]" aria-hidden="true" />
+                              <CheckCircle2 className="h-4 w-4 text-[#aa2630]" aria-hidden="true" />
                             )}
                           </div>
-                          <span className="mt-1 text-xs text-[#4c3f4e] leading-snug">
+                          <span className="mt-1 text-xs text-[#514042] leading-snug">
                             Author templates, review transcripts, manage requisitions.
                           </span>
                         </button>
@@ -271,13 +271,13 @@ export function AuthModal() {
                       <div>
                         <label
                           htmlFor="auth-name"
-                          className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#68586a] mb-1.5"
+                          className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#705b5d] mb-1.5"
                         >
                           Full Name
                         </label>
                         <div className="relative">
                           <UserIcon
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#68586a]"
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#705b5d]"
                             aria-hidden="true"
                           />
                           <input
@@ -288,7 +288,7 @@ export function AuthModal() {
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Alex Rivera"
                             required
-                            className="w-full rounded-xl border border-[#bb8dc1]/45 bg-[#f7f3f7] pl-9 pr-3 py-2.5 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+                            className="w-full rounded-xl border border-[#c5a09b]/45 bg-[#f8f2f0] pl-9 pr-3 py-2.5 text-sm text-[#281a1c] placeholder:text-[#705b5d]/70 focus:border-[#aa2630] focus:bg-white focus:outline-none"
                           />
                         </div>
                       </div>
@@ -297,7 +297,7 @@ export function AuthModal() {
                         <div>
                           <label
                             htmlFor="auth-company"
-                            className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#68586a] mb-1.5"
+                            className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#705b5d] mb-1.5"
                           >
                             Company / Team
                           </label>
@@ -307,7 +307,7 @@ export function AuthModal() {
                             value={company}
                             onChange={(e) => setCompany(e.target.value)}
                             placeholder="Define.ai Talent"
-                            className="w-full rounded-xl border border-[#bb8dc1]/45 bg-[#f7f3f7] px-3 py-2.5 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+                            className="w-full rounded-xl border border-[#c5a09b]/45 bg-[#f8f2f0] px-3 py-2.5 text-sm text-[#281a1c] placeholder:text-[#705b5d]/70 focus:border-[#aa2630] focus:bg-white focus:outline-none"
                           />
                         </div>
                       )}
@@ -318,7 +318,7 @@ export function AuthModal() {
                 <div>
                   <label
                     htmlFor="auth-email"
-                    className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#68586a] mb-1.5"
+                    className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#705b5d] mb-1.5"
                   >
                     Email Address
                   </label>
@@ -330,20 +330,20 @@ export function AuthModal() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
                     required
-                    className="w-full rounded-xl border border-[#bb8dc1]/45 bg-[#f7f3f7] px-3.5 py-2.5 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#c5a09b]/45 bg-[#f8f2f0] px-3.5 py-2.5 text-sm text-[#281a1c] placeholder:text-[#705b5d]/70 focus:border-[#aa2630] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="auth-password"
-                    className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#68586a] mb-1.5"
+                    className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#705b5d] mb-1.5"
                   >
                     Password
                   </label>
                   <div className="relative">
                     <Lock
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#68586a]"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#705b5d]"
                       aria-hidden="true"
                     />
                     <input
@@ -354,29 +354,29 @@ export function AuthModal() {
                       placeholder="Minimum 8 characters"
                       minLength={8}
                       required
-                      className="w-full rounded-xl border border-[#bb8dc1]/45 bg-[#f7f3f7] pl-9 pr-3.5 py-2.5 text-sm text-[#1b141c] placeholder:text-[#68586a]/70 focus:border-[#c81e1e] focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#c5a09b]/45 bg-[#f8f2f0] pl-9 pr-3.5 py-2.5 text-sm text-[#281a1c] placeholder:text-[#705b5d]/70 focus:border-[#aa2630] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {authModalMode === 'login' && (
-                  <div className="rounded-2xl border border-[#bb8dc1]/35 bg-[#f7f3f7]/80 p-3">
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#68586a] mb-2">
-                      <Sparkles className="h-3.5 w-3.5 text-[#f03737]" aria-hidden="true" />
+                  <div className="rounded-2xl border border-[#c5a09b]/35 bg-[#f8f2f0]/80 p-3">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#705b5d] mb-2">
+                      <Sparkles className="h-3.5 w-3.5 text-[#ca4148]" aria-hidden="true" />
                       One-click demo accounts
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => applyDemoUser('candidate@define.ai', 'DefineCandidate2026!')}
-                        className="rounded-full border border-[#bb8dc1]/45 bg-white px-3 py-1 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors cursor-pointer"
+                        className="rounded-full border border-[#c5a09b]/45 bg-white px-3 py-1 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2] transition-colors cursor-pointer"
                       >
                         Demo Candidate (Maya Lin)
                       </button>
                       <button
                         type="button"
                         onClick={() => applyDemoUser('recruiter@define.ai', 'DefineRecruiter2026!')}
-                        className="rounded-full border border-[#bb8dc1]/45 bg-white px-3 py-1 text-xs font-semibold text-[#1b141c] hover:bg-[#ece5eb] transition-colors cursor-pointer"
+                        className="rounded-full border border-[#c5a09b]/45 bg-white px-3 py-1 text-xs font-semibold text-[#281a1c] hover:bg-[#eee5e2] transition-colors cursor-pointer"
                       >
                         Demo Recruiter (Maya Sterling)
                       </button>
@@ -387,7 +387,7 @@ export function AuthModal() {
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-2xl border border-[#c81e1e]/35 bg-[#c81e1e]/8 px-3.5 py-2.5 text-xs font-medium text-[#c81e1e]"
+                    className="rounded-2xl border border-[#aa2630]/35 bg-[#aa2630]/8 px-3.5 py-2.5 text-xs font-medium text-[#aa2630]"
                   >
                     {error}
                   </div>

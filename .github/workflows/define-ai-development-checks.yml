@@ -1,0 +1,111 @@
+name: Define-Ai development checks
+
+on:
+  push:
+    branches: [define-ai-v10-development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DISABLE_DYNAMODB: 'true'
+      DISABLE_GOOGLE_OAUTH: 'true'
+      DISABLE_GITHUB_OAUTH: 'true'
+      AWS_S3_BUCKET: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Test Go backend
+        run: go test ./...
+      - name: Static analysis
+        run: go vet ./...
+      - name: Compile server
+        run: go build ./cmd/server
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Frontend
+    env:
+      VITE_APPROVED_PREVIEW: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run test
+      - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_APPROVED_PREVIEW: 'false'
+      DISABLE_DYNAMODB: 'true'
+      DISABLE_GOOGLE_OAUTH: 'true'
+      DISABLE_GITHUB_OAUTH: 'true'
+      AWS_S3_BUCKET: ''
+      ADDR: '127.0.0.1:8080'
+      STRICT_AUTH: 'true'
+      CORS_ORIGIN: 'http://127.0.0.1:4173'
+      VITE_API_TARGET: 'http://127.0.0.1:8080'
+      SMTP_HOST: ''
+      SMTP_USERNAME: ''
+      SMTP_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - name: Create isolated browser fixtures
+        working-directory: backend
+        run: |
+          export DEFINEAI_BROWSER_FIXTURE="$RUNNER_TEMP/defineai-browser-fixture.json"
+          go test ./internal/store -run '^TestPrepareBrowserFixture$' -count=1
+          echo "DATA_FILE=$DEFINEAI_BROWSER_FIXTURE" >> "$GITHUB_ENV"
+          echo "PROFILE_STORAGE_DIR=$RUNNER_TEMP/defineai-browser-profiles" >> "$GITHUB_ENV"
+      - run: npm ci
+        working-directory: Frontend
+      - run: npm run build
+        working-directory: Frontend
+      - name: Install Chromium
+        working-directory: Frontend
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile application smoke tests
+        working-directory: Frontend
+        run: npx playwright test --config playwright.application.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: application-browser-failure
+          path: Frontend/test-results/
+          retention-days: 3
+          if-no-files-found: ignore
